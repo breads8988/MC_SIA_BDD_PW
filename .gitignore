@@ -164,3 +164,6 @@ blob-report/
 test-results/
 cucumber-report/
 playwright/.cache/
+
+# macOS
+.DS_Store
