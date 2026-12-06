@@ -1,42 +1,40 @@
-import { test as base } from 'playwright-bdd';
-import { LoginPage } from '../pages/login.page';
-import { OrdersPage } from '../pages/orders.page';
+import { createTest, withCleanup } from '@breads/pw-core';
+import project from '../../project.config';
+import { OrdersApi } from '../api/orders.api';
+import type { Order } from '../api/schemas';
+import type { NewOrder } from '../data/order.factory';
 import { OrderDetailPage } from '../pages/order-detail.page';
-import { ApiClient } from '../api/client';
-import type { User } from '../api/schemas';
 
-// Data passed between steps within ONE scenario (replaces Cucumber's World).
+/** State shared between the steps of one scenario. Read it with need(ctx.orderId, 'orderId'). */
 export interface ScenarioContext {
-  user?: User;
-  orderId?: string;
+  orderId: string;
 }
 
-type Fixtures = {
-  loginPage: LoginPage;
-  ordersPage: OrdersPage;
+interface ProjectFixtures {
   orderDetailPage: OrderDetailPage;
-  api: ApiClient;
-  ctx: ScenarioContext;
-};
+  ordersApi: OrdersApi;
+  /** Creates an order through the API; every order created is deleted after the test */
+  createOrder: (newOrder: NewOrder) => Promise<Order>;
+}
 
-export const test = base.extend<Fixtures>({
-  loginPage: async ({ page }, use) => use(new LoginPage(page)),
-  ordersPage: async ({ page }, use) => use(new OrdersPage(page)),
-  orderDetailPage: async ({ page }, use) => use(new OrderDetailPage(page)),
-  api: async ({ request }, use) => use(new ApiClient(request)),
-  ctx: async ({}, use) => use({}), // a new object per scenario
+// createTest gives `ui`, `ctx` and the session chosen by the role tag (@admin, @user).
+export const test = createTest<ScenarioContext>(project).extend<ProjectFixtures>({
+  orderDetailPage: async ({ page, ui }, use) => {
+    await use(new OrderDetailPage(page, ui));
+  },
 
-  // Pick cookies by tag: @guest = logged out, @admin = admin, default = user.
-  storageState: async ({ $tags, storageState }, use) => {
-    if ($tags.includes('@guest')) {
-      storageState = { cookies: [], origins: [] };
-    } else if ($tags.includes('@admin')) {
-      storageState = '.auth/admin.json';
-    } else {
-      storageState = '.auth/user.json';
-    }
-    await use(storageState);
+  ordersApi: async ({ request }, use) => {
+    await use(new OrdersApi(request));
+  },
+
+  createOrder: async ({ ordersApi }, use) => {
+    await withCleanup(
+      use,
+      (newOrder: NewOrder) => ordersApi.createOrder(newOrder),
+      (order) => ordersApi.deleteOrder(order.id),
+    );
   },
 });
 
-export { expect } from '@playwright/test'; // steps import expect from here
+// Steps and tests import expect from here, never from @playwright/test.
+export { expect } from '@playwright/test';

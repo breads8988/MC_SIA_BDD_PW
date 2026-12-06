@@ -7,11 +7,13 @@ Stack: pnpm workspace, Playwright Test, playwright-bdd, TypeScript (strict), tsu
 
 ## Layout
 - `packages/core`: `@breads/pw-core`, built with tsup to ESM + CJS + `.d.ts`.
-- `packages/eslint-config`: `@breads/eslint-config`.
+- `packages/eslint-config`: `@breads/eslint-config`. `test/fixture-project` holds deliberately bad files:
+  every new rule gets a `bad-*` file there and an entry in `test/lint.test.mjs`.
 - `examples/demo`: `node:http` server + sample HTML pages + tests that exercise the core.
 - `examples/shadcn-app`: Vite + React page built with real shadcn/ui components (Radix base), served by the demo at `/shadcn/`.
   Components in `src/components/ui` come from the shadcn CLI: add or update them with `npx shadcn@latest add`, do not hand-edit.
-- `templates/project`: skeleton for new projects (rewritten on top of the core in phase 3).
+- `templates/project`: skeleton for new projects, a workspace member (`workspace:*` deps) so `pnpm check` covers it.
+  `scripts/create-project.mjs` copies it and swaps `workspace:*` for the published version.
 
 ## Rules
 - Golden rule: only move something into the core once it repeats in at least 2 projects

@@ -8,8 +8,9 @@
     "build": "pnpm --filter \"./packages/**\" -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
-    "test": "pnpm --filter demo test",
-    "check": "pnpm build && pnpm typecheck && pnpm lint"
+    "test": "pnpm --filter @breads/eslint-config test && pnpm --filter demo test",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm --filter ./templates/project check",
+    "create-project": "node scripts/create-project.mjs"
   },
   "devDependencies": {
     "@breads/eslint-config": "workspace:*",

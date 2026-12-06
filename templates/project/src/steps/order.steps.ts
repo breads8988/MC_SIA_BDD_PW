@@ -1,24 +1,21 @@
+import { need } from '@breads/pw-core';
 import { Given, When, Then } from './bdd';
 import { expect } from '../fixtures';
 import { buildOrder } from '../data/order.factory';
 
-// Thin steps: only call fixtures (page objects / api), no locators or logic.
+// Thin steps: only call fixtures (pages, API, factories). No locators, no logic.
 
-Given('a new order exists', async ({ api, ctx }) => {
-  ctx.orderId = (await api.createOrder(buildOrder())).id; // create data through the API, not the UI
+Given('a new order exists', async ({ createOrder, ctx }) => {
+  const order = await createOrder(buildOrder());
+  ctx.orderId = order.id;
 });
 
-When('the admin opens the order detail page', async ({ orderDetailPage, ctx }) => {
-  if (!ctx.orderId) throw new Error('Missing the step that creates the order');
-  await orderDetailPage.open(ctx.orderId);
-});
-
-When('the admin cancels the order', async ({ orderDetailPage }) => {
+When('the admin cancels the order', async ({ orderDetailPage, ctx }) => {
+  await orderDetailPage.open(need(ctx.orderId, 'orderId'));
   await orderDetailPage.cancelOrder();
 });
 
-Then('the order status is {string}', async ({ api, ctx }, status: string) => {
-  if (!ctx.orderId) throw new Error('Missing the step that creates the order');
-  const order = await api.getOrder(ctx.orderId);
+Then('the order status is {string}', async ({ ordersApi, ctx }, status: string) => {
+  const order = await ordersApi.getOrder(need(ctx.orderId, 'orderId'));
   expect(order.status).toBe(status);
 });
