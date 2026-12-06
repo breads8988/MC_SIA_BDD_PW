@@ -4,13 +4,16 @@
   "description": "Sample HTML app + tests that exercise @breads/pw-core",
   "scripts": {
     "start": "node server.mjs",
-    "test": "pnpm --filter shadcn-app build && playwright test",
-    "typecheck": "tsc --noEmit"
+    "test": "pnpm --filter shadcn-app build && bddgen && playwright test",
+    "typecheck": "tsc --noEmit",
+    "bddgen": "bddgen"
   },
   "devDependencies": {
     "@breads/pw-core": "workspace:*",
     "@playwright/test": "1.65.2",
     "@types/node": "^22.0.0",
-    "typescript": "6.0.3"
+    "playwright-bdd": "9.2.1",
+    "typescript": "6.0.3",
+    "zod": "4.6.7"
   }
 }

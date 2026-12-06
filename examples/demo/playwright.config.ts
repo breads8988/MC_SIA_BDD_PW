@@ -1,25 +1,19 @@
-import { defineConfig, devices } from '@playwright/test';
+import { devices } from '@playwright/test';
+import { createConfig } from '@breads/pw-core';
+import project from './project.config';
 
-const port = 4173;
-const baseURL = `http://127.0.0.1:${String(port)}`;
 const isCI = Boolean(process.env.CI);
 
-// Phase 1: component + profile tests only. Phase 2 switches this to createConfig(project).
-export default defineConfig({
-  testDir: 'tests',
-  fullyParallel: true,
-  forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
-  reporter: [['list'], ['html', { open: 'never' }]],
-  use: {
-    baseURL,
-    trace: 'on-first-retry',
-  },
+// createConfig gives the standard setup / api / ui projects.
+// The demo adds its server and two extra projects: component tests and unit tests of the core helpers.
+export default createConfig(project, {}, {
   webServer: {
     command: 'node server.mjs',
-    url: baseURL,
+    url: project.baseURL,
     reuseExistingServer: !isCI,
-    env: { PORT: String(port) },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'components', testDir: 'tests/components', use: { ...devices['Desktop Chrome'] } },
+    { name: 'unit', testDir: 'tests/unit' },
+  ],
 });

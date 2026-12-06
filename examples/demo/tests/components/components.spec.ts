@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { defaultProfile, defineProfile, nativeSelect, type UiProfile } from '@breads/pw-core';
-import { ClaimDemoPage } from '../src/pages/claim-demo.page';
-import { legacyProfile } from '../src/profiles/legacy.profile';
-import { shadcnProfile } from '../src/profiles/shadcn.profile';
+import { ClaimDemoPage } from '../../src/pages/claim-demo.page';
+import { legacyProfile } from '../../src/profiles/legacy.profile';
+import { shadcnProfile } from '../../src/profiles/shadcn.profile';
 
 // The same tests and the same page object run against three different kinds of markup.
 // Only the profile changes: that is what the core needs to prove.
