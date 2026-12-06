@@ -1,35 +1,30 @@
-# Luật framework (đọc trước khi viết code)
+# Luật repo lõi `pw-bdd-core` (đọc trước khi viết code)
 
-Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod.
+Repo này chứa package dùng chung, KHÔNG chứa test nghiệp vụ của project nào.
+Luật cho code của từng project nằm ở `templates/project/CLAUDE.md`.
 
-## Kiến trúc và luật phụ thuộc
-- features/*.feature -> src/steps -> src/fixtures -> src/pages | src/api | src/data -> src/config
-- Chỉ import theo chiều trên. ESLint chặn import sai lớp.
-- Page object chỉ làm UI, KHÔNG gọi API. API client không import Page.
-- Chỉ src/config được đọc process.env.
+Stack: pnpm workspace, Playwright Test, playwright-bdd, TypeScript (strict), tsup.
 
-## Pyramid
-- Phần lớn logic nghiệp vụ test ở tầng API: tests/api/*.spec.ts (Playwright Test thường, không Gherkin).
-- UI chỉ cho vài luồng quan trọng: features/*.feature.
-- Cái gì test được bằng API thì không test bằng UI.
+## Cấu trúc
+- `packages/core`: `@breads/pw-core`, build bằng tsup ra ESM + CJS + `.d.ts`.
+- `packages/eslint-config`: `@breads/eslint-config`.
+- `examples/demo`: server `node:http` + trang HTML mẫu + test, dùng để kiểm lõi.
+- `templates/project`: khung project mới (giai đoạn 3 sẽ viết lại theo lõi).
 
-## Bắt buộc
-- Step: dùng Given/When/Then từ src/steps/bdd.ts, tối đa ~5 dòng, chỉ gọi fixture.
-- State giữa các step: chỉ qua fixture `ctx`. expect import từ src/fixtures.
-- Page mới: kế thừa BasePage, làm theo src/pages/order-detail.page.ts. Khai báo field rồi gán trong constructor.
-- Step mới: tìm step có sẵn trước; làm theo src/steps/order.steps.ts. Đặt file step theo domain.
-- Response API: luôn parse bằng Zod schema trong src/api/schemas.ts.
-- Test data: dùng factory trong src/data, tạo qua API trong bước Given.
-- Gherkin: ngôn ngữ nghiệp vụ, 3-5 step/scenario, Given là state, Then là kết quả quan sát được.
-- Role đăng nhập: tag @admin / @guest (mặc định user).
+## Luật
+- Luật vàng: chỉ đưa vào lõi thứ đã lặp lại ở ít nhất 2 project (trừ phần nền: config, auth, fixture tag).
+- Component chỉ có hành vi; mọi cách tìm/thao tác phần tử đi qua `UiProfile`.
+- Tên biến, tham số rõ nghĩa (`project`, `credentials`, `options`), không viết tắt kiểu `p`, `c`, `o`.
+- `@playwright/test` là peerDependency của lõi: không thêm vào `dependencies`.
+- Mỗi thay đổi trong lõi phải có test trong `examples/demo`, chạy được với cả `defaultProfile` và profile ghi đè.
+- Cấm: `any`, `as` (trừ `as const`), `!`, `@ts-ignore`, `waitForTimeout`, XPath, `nth()`.
+- Locator trong `filter({ has })` được tìm tính từ phần tử ngoài: bắt đầu từ `page`, không từ `root`.
 
-## Cấm
-- any, as (trừ as const), !, @ts-ignore
-- waitForTimeout, XPath, CSS dài, nth()
-- `expect(await x.isVisible())`: dùng `await expect(x).toBeVisible()`
-- Locator, page, request trực tiếp trong step
-- Khởi tạo field bằng this.page tại chỗ khai báo (lỗi từ Playwright 1.65)
-- @only, @fail; @fixme phải kèm ticket
+## pnpm
+Máy chưa có pnpm thì dùng `npx pnpm@12.26.0 <lệnh>` (bản pnpm ghim trong `packageManager`).
 
 ## Trước khi báo xong
-npm run check && npm run test:api
+```
+pnpm check
+pnpm test
+```

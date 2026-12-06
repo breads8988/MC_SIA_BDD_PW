@@ -1,24 +1,20 @@
 {
-  "name": "mc-sia-bdd-pw",
+  "name": "pw-bdd-core",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "bddgen": "bddgen",
-    "typecheck": "tsc --noEmit",
+    "build": "pnpm --filter \"./packages/**\" -r build",
+    "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
-    "test": "bddgen && playwright test",
-    "test:api": "playwright test --project=api",
-    "test:ui": "bddgen && playwright test --project=ui",
-    "test:smoke": "bddgen && playwright test --grep @smoke",
-    "check": "npm run typecheck && npm run lint && bddgen"
+    "test": "pnpm --filter demo test",
+    "check": "pnpm build && pnpm typecheck && pnpm lint"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "^22.0.0",
+    "@breads/eslint-config": "workspace:*",
     "eslint": "10.16.0",
-    "playwright-bdd": "9.2.1",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "zod": "4.6.7"
-  }
+    "typescript": "6.0.3"
+  },
+  "packageManager": "pnpm@12.26.0"
 }

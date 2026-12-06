@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+  Trang theo chuẩn ARIA: label gắn đúng, dropdown là combobox/listbox, lỗi dùng aria-errormessage,
+  thông báo có role="alert", spinner có role="progressbar", hộp thoại là <dialog>.
+  Test chạy trang này với defaultProfile, không ghi đè gì.
+-->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Demo: trang chuẩn ARIA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; }
+    section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
+    form > div { margin-bottom: .5rem; }
+    [role="listbox"] { list-style: none; padding: 0; border: 1px solid #999; width: 200px; }
+    [role="option"] { padding: .25rem .5rem; cursor: pointer; }
+    [role="progressbar"] { width: 24px; height: 24px; border: 3px solid #999; border-top-color: transparent; border-radius: 50%; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Claim (chuẩn ARIA)</h1>
+
+  <section aria-labelledby="form-title" data-testid="claim-form">
+    <h2 id="form-title">Tạo claim</h2>
+    <form id="claim-form" novalidate>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" type="email" aria-errormessage="email-error">
+        <span id="email-error" class="error" hidden>Email là bắt buộc</span>
+      </div>
+      <div>
+        <label for="email-confirm">Email xác nhận</label>
+        <input id="email-confirm" type="email">
+      </div>
+      <div>
+        <label for="full-name">Họ tên</label>
+        <input id="full-name">
+      </div>
+      <div>
+        <!-- Ô chỉ có placeholder, không có label -->
+        <input id="customer-search" type="search" placeholder="Tìm khách hàng">
+      </div>
+      <div>
+        <span id="claim-type-label">Loại claim</span>
+        <button type="button" id="claim-type" role="combobox" aria-labelledby="claim-type-label"
+                aria-haspopup="listbox" aria-expanded="false" aria-controls="claim-type-list">Chọn loại</button>
+        <ul id="claim-type-list" role="listbox" hidden>
+          <li role="option">Tai nạn</li>
+          <li role="option">Ốm đau</li>
+          <li role="option">Tài sản</li>
+        </ul>
+      </div>
+      <div>
+        <label for="channel">Kênh liên hệ</label>
+        <select id="channel">
+          <option>Email</option>
+          <option>Điện thoại</option>
+        </select>
+      </div>
+      <div>
+        <input type="checkbox" id="agree">
+        <label for="agree">Đồng ý điều khoản</label>
+      </div>
+      <button type="submit">Lưu</button>
+      <div id="form-message"></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="table-title" data-testid="claim-table">
+    <h2 id="table-title">Danh sách claim</h2>
+    <button type="button" id="reload">Tải lại</button>
+    <button type="button" id="delete-all">Xoá tất cả</button>
+    <div id="loading"></div>
+    <table>
+      <thead><tr><th>Mã</th><th>Người yêu cầu</th><th>Thao tác</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>Không có claim</p>
+  </section>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Xác nhận xoá</h2>
+    <p>Xoá tất cả claim?</p>
+    <button type="button" id="confirm-cancel">Huỷ</button>
+    <button type="button" id="confirm-ok">Đồng ý</button>
+  </dialog>
+
+  <script>
+    const initialClaims = [['CL-001', 'Nguyễn Văn A'], ['CL-002', 'Trần Thị B']];
+    let claims = [...initialClaims];
+
+    // --- Bảng ---
+    const rowsBody = document.getElementById('rows');
+    const emptyText = document.getElementById('empty');
+
+    function renderClaims() {
+      rowsBody.replaceChildren(...claims.map(([code, requester]) => {
+        const row = document.createElement('tr');
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Xoá';
+        deleteButton.onclick = () => {
+          claims = claims.filter(([claimCode]) => claimCode !== code);
+          renderClaims();
+        };
+        const actionCell = document.createElement('td');
+        actionCell.append(deleteButton);
+        row.innerHTML = `<td>${code}</td><td>${requester}</td>`;
+        row.append(actionCell);
+        return row;
+      }));
+      emptyText.hidden = claims.length > 0;
+    }
+    renderClaims();
+
+    // Tải lại: hiện spinner 800ms, ẩn bảng trong lúc tải
+    const loading = document.getElementById('loading');
+    document.getElementById('reload').onclick = () => {
+      rowsBody.hidden = true;
+      loading.innerHTML = '<div role="progressbar" aria-label="Đang tải"></div>';
+      setTimeout(() => {
+        claims = [...initialClaims];
+        renderClaims();
+        rowsBody.hidden = false;
+        loading.replaceChildren();
+      }, 800);
+    };
+
+    // --- Hộp thoại xác nhận ---
+    const confirmDialog = document.getElementById('confirm');
+    document.getElementById('delete-all').onclick = () => confirmDialog.showModal();
+    document.getElementById('confirm-cancel').onclick = () => confirmDialog.close();
+    document.getElementById('confirm-ok').onclick = () => {
+      claims = [];
+      renderClaims();
+      confirmDialog.close();
+    };
+
+    // --- Dropdown tự chế (combobox + listbox) ---
+    const claimTypeButton = document.getElementById('claim-type');
+    const claimTypeList = document.getElementById('claim-type-list');
+    let selectedClaimType = '';
+    claimTypeButton.onclick = () => {
+      claimTypeList.hidden = !claimTypeList.hidden;
+      claimTypeButton.setAttribute('aria-expanded', String(!claimTypeList.hidden));
+    };
+    for (const option of claimTypeList.querySelectorAll('[role="option"]')) {
+      option.onclick = () => {
+        selectedClaimType = option.textContent;
+        claimTypeButton.textContent = selectedClaimType;
+        claimTypeList.hidden = true;
+        claimTypeButton.setAttribute('aria-expanded', 'false');
+      };
+    }
+
+    // --- Form ---
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('email-error');
+    const formMessage = document.getElementById('form-message');
+    document.getElementById('claim-form').onsubmit = (event) => {
+      event.preventDefault();
+      formMessage.replaceChildren();
+
+      if (emailInput.value.trim() === '') {
+        emailInput.setAttribute('aria-invalid', 'true');
+        emailError.hidden = false;
+        return;
+      }
+      emailInput.removeAttribute('aria-invalid');
+      emailError.hidden = true;
+
+      const fullName = document.getElementById('full-name').value;
+      const customer = document.getElementById('customer-search').value;
+      const agreed = document.getElementById('agree').checked ? 'đồng ý điều khoản' : 'chưa đồng ý';
+      const message = document.createElement('p');
+      message.setAttribute('role', 'alert');
+      message.textContent = `Đã lưu: ${fullName} | ${selectedClaimType} | ${agreed} | khách: ${customer}`;
+      formMessage.append(message);
+    };
+  </script>
+</body>
+</html>
