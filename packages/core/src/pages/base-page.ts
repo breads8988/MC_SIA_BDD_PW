@@ -2,12 +2,13 @@ import type { Page } from '@playwright/test';
 import { defaultProfile, type UiProfile } from '../profile/ui-profile';
 
 /**
- * Page object mỏng: chỉ biết url và thế nào là "đã load xong".
+ * Thin page object: only knows its url and what "loaded" means.
  *
- * Khai báo field rồi gán trong constructor, KHÔNG khởi tạo bằng `this.page` ngay tại chỗ khai báo.
+ * Declare fields and assign them in the constructor. Do NOT initialize them from `this.page`
+ * at the declaration site.
  */
 export abstract class BasePage {
-  /** Class con bắt buộc khai báo url */
+  /** Subclasses must declare the url */
   protected abstract readonly url: string;
 
   constructor(
@@ -20,6 +21,6 @@ export abstract class BasePage {
     await this.waitForLoaded();
   }
 
-  /** Class con bắt buộc tự định nghĩa thế nào là "đã load xong" */
+  /** Subclasses must define what "loaded" means */
   protected abstract waitForLoaded(): Promise<void>;
 }

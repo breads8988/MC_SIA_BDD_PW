@@ -1,4 +1,4 @@
 import { breads } from '@breads/eslint-config';
 
-// templates/ là khung project cũ, sẽ viết lại ở giai đoạn 3 nên chưa lint.
+// templates/ holds the old project skeleton; it is rewritten in phase 3, so it is not linted yet.
 export default breads({ ignores: ['templates/**'] });

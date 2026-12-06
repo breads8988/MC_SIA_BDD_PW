@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Schema là nguồn duy nhất: vừa validate response, vừa sinh type.
+// The schema is the single source of truth: it validates responses and produces types.
 export const UserSchema = z.object({
   id: z.number(),
   email: z.email(),

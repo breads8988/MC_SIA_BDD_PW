@@ -1,18 +1,18 @@
 <!doctype html>
 <!--
-  Cùng nội dung với standard.html nhưng markup kiểu cũ (Bootstrap/Rails), lệch chuẩn ARIA:
-  - dropdown là <select> gốc
-  - checkbox tự chế: <input> bị ẩn, bấm vào label
-  - lỗi validation là .invalid-feedback, không có aria
-  - thông báo là .alert, không có role
-  - bảng là lưới <div>, không có role row
-  - spinner là .spinner, hộp thoại là .modal
-  Test chạy trang này với legacyProfile (src/profiles/legacy.profile.ts).
+  Same content as standard.html, but with legacy (Bootstrap/Rails style) markup that deviates from ARIA:
+  - the dropdown is a native <select>
+  - custom checkbox: the <input> is hidden, users click the label
+  - validation errors are .invalid-feedback, with no aria attributes
+  - messages are .alert, with no role
+  - the table is a <div> grid, with no row role
+  - the spinner is .spinner, the confirmation is a .modal
+  Tests run this page with legacyProfile (src/profiles/legacy.profile.ts).
 -->
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Demo: trang legacy</title>
+  <title>Demo: legacy page</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; }
     .card { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
@@ -30,10 +30,10 @@
   </style>
 </head>
 <body>
-  <h1>Claim (legacy)</h1>
+  <h1>Claims (legacy)</h1>
 
   <div class="card" data-testid="claim-form">
-    <h2>Tạo claim</h2>
+    <h2>New claim</h2>
     <form id="claim-form" novalidate>
       <div class="form-group">
         <label for="email">Email *</label>
@@ -41,58 +41,58 @@
         <div class="invalid-feedback"></div>
       </div>
       <div class="form-group">
-        <label for="email-confirm">Email xác nhận</label>
-        <input id="email-confirm" class="form-control" type="email">
+        <label for="email-confirmation">Email confirmation</label>
+        <input id="email-confirmation" class="form-control" type="email">
       </div>
       <div class="form-group">
-        <label for="full-name">Họ tên</label>
+        <label for="full-name">Full name</label>
         <input id="full-name" class="form-control">
       </div>
       <div class="form-group">
-        <input id="customer-search" class="form-control" type="search" placeholder="Tìm khách hàng">
+        <input id="customer-search" class="form-control" type="search" placeholder="Search customer">
       </div>
       <div class="form-group">
-        <label for="claim-type">Loại claim</label>
+        <label for="claim-type">Claim type</label>
         <select id="claim-type" class="form-control">
-          <option value="">Chọn loại</option>
-          <option>Tai nạn</option>
-          <option>Ốm đau</option>
-          <option>Tài sản</option>
+          <option value="">Select a type</option>
+          <option>Accident</option>
+          <option>Illness</option>
+          <option>Property</option>
         </select>
       </div>
       <div class="form-group">
         <label class="custom-check">
-          <input type="checkbox" id="agree" hidden><span class="box"></span> Đồng ý điều khoản
+          <input type="checkbox" id="agree" hidden><span class="box"></span> I agree to the terms
         </label>
       </div>
-      <button type="submit" class="btn">Lưu</button>
+      <button type="submit" class="btn">Save</button>
       <div id="form-message"></div>
     </form>
   </div>
 
   <div class="card" data-testid="claim-table">
-    <h2>Danh sách claim</h2>
-    <button type="button" class="btn" id="reload">Tải lại</button>
-    <button type="button" class="btn" id="delete-all">Xoá tất cả</button>
+    <h2>Claims list</h2>
+    <button type="button" class="btn" id="reload">Reload</button>
+    <button type="button" class="btn" id="delete-all">Delete all</button>
     <div id="loading"></div>
     <div class="grid" id="rows"></div>
-    <p id="empty" hidden>Không có claim</p>
+    <p id="empty" hidden>No claims</p>
   </div>
 
   <div class="modal" id="confirm">
     <div class="modal-content">
-      <h2>Xác nhận xoá</h2>
-      <p>Xoá tất cả claim?</p>
-      <button type="button" class="btn" id="confirm-cancel">Huỷ</button>
-      <button type="button" class="btn" id="confirm-ok">Đồng ý</button>
+      <h2>Confirm deletion</h2>
+      <p>Delete all claims?</p>
+      <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn" id="confirm-ok">Confirm</button>
     </div>
   </div>
 
   <script>
-    const initialClaims = [['CL-001', 'Nguyễn Văn A'], ['CL-002', 'Trần Thị B']];
+    const initialClaims = [['CL-001', 'John Doe'], ['CL-002', 'Jane Smith']];
     let claims = [...initialClaims];
 
-    // --- Lưới (không phải <table>) ---
+    // --- Grid (not a <table>) ---
     const rowsGrid = document.getElementById('rows');
     const emptyText = document.getElementById('empty');
 
@@ -104,7 +104,7 @@
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
         deleteButton.className = 'btn';
-        deleteButton.textContent = 'Xoá';
+        deleteButton.textContent = 'Delete';
         deleteButton.onclick = () => {
           claims = claims.filter(([claimCode]) => claimCode !== code);
           renderClaims();
@@ -128,7 +128,7 @@
       }, 800);
     };
 
-    // --- Modal kiểu Bootstrap ---
+    // --- Bootstrap-style modal ---
     const confirmModal = document.getElementById('confirm');
     document.getElementById('delete-all').onclick = () => confirmModal.classList.add('show');
     document.getElementById('confirm-cancel').onclick = () => confirmModal.classList.remove('show');
@@ -148,7 +148,7 @@
 
       if (emailInput.value.trim() === '') {
         emailInput.classList.add('is-invalid');
-        emailFeedback.textContent = 'Email là bắt buộc';
+        emailFeedback.textContent = 'Email is required';
         return;
       }
       emailInput.classList.remove('is-invalid');
@@ -157,10 +157,10 @@
       const fullName = document.getElementById('full-name').value;
       const claimType = document.getElementById('claim-type').value;
       const customer = document.getElementById('customer-search').value;
-      const agreed = document.getElementById('agree').checked ? 'đồng ý điều khoản' : 'chưa đồng ý';
+      const agreement = document.getElementById('agree').checked ? 'agreed to terms' : 'not agreed';
       const message = document.createElement('div');
       message.className = 'alert alert-success';
-      message.textContent = `Đã lưu: ${fullName} | ${claimType} | ${agreed} | khách: ${customer}`;
+      message.textContent = `Saved: ${fullName} | ${claimType} | ${agreement} | customer: ${customer}`;
       formMessage.append(message);
     };
   </script>

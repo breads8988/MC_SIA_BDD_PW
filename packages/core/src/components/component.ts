@@ -2,8 +2,8 @@ import type { Locator } from '@playwright/test';
 import type { UiProfile } from '../profile/ui-profile';
 
 /**
- * Component chỉ có hành vi. Cách tìm phần tử lấy từ `ui` (profile).
- * `root` giới hạn phạm vi: component chỉ tìm phần tử bên trong root.
+ * A component only has behavior. How elements are found comes from `ui` (the profile).
+ * `root` limits the scope: a component only looks for elements inside its root.
  */
 export abstract class Component {
   constructor(

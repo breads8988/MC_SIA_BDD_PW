@@ -4,7 +4,7 @@ import { Header } from '../components/header.component';
 
 export class ProductsPage extends BasePage {
   protected readonly url = '/products';
-  // trang "có" header, thay vì "là" header
+  // the page "has a" header rather than "is a" header
   readonly header: Header;
 
   constructor(page: Page) {

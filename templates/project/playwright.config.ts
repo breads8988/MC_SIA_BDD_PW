@@ -2,10 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig, cucumberReporter } from 'playwright-bdd';
 import { env } from './src/config';
 
-// Test UI sinh từ .feature (chạy `npx bddgen` trước).
+// UI tests are generated from .feature files (run `npx bddgen` first).
 const bddTestDir = defineBddConfig({
   features: 'features/**/*.feature',
-  steps: ['src/steps/**/*.ts', 'src/fixtures/**/*.ts'], // phải gồm cả fixtures
+  steps: ['src/steps/**/*.ts', 'src/fixtures/**/*.ts'], // must include fixtures too
 });
 
 export default defineConfig({
@@ -22,13 +22,13 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    // 1. Đăng nhập một lần cho mỗi role, lưu cookie vào .auth/<role>.json
+    // 1. Log in once per role, save cookies to .auth/<role>.json
     { name: 'setup', testDir: 'src/setup', testMatch: /.*\.setup\.ts/ },
 
-    // 2. Test API: nhiều, nhanh, không browser
+    // 2. API tests: many, fast, no browser
     { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
 
-    // 3. Test UI: ít, các luồng quan trọng, viết bằng Gherkin
+    // 3. UI tests: few, critical flows only, written in Gherkin
     {
       name: 'ui',
       testDir: bddTestDir,

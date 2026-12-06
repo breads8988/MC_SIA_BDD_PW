@@ -1,35 +1,35 @@
-# Luật framework (đọc trước khi viết code)
+# Framework rules (read before writing code)
 
 Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod.
 
-## Kiến trúc và luật phụ thuộc
+## Architecture and dependency rules
 - features/*.feature -> src/steps -> src/fixtures -> src/pages | src/api | src/data -> src/config
-- Chỉ import theo chiều trên. ESLint chặn import sai lớp.
-- Page object chỉ làm UI, KHÔNG gọi API. API client không import Page.
-- Chỉ src/config được đọc process.env.
+- Only import in that direction. ESLint blocks imports across the wrong layer.
+- Page objects only do UI and NEVER call the API. The API client does not import Page.
+- Only src/config may read process.env.
 
 ## Pyramid
-- Phần lớn logic nghiệp vụ test ở tầng API: tests/api/*.spec.ts (Playwright Test thường, không Gherkin).
-- UI chỉ cho vài luồng quan trọng: features/*.feature.
-- Cái gì test được bằng API thì không test bằng UI.
+- Most business logic is tested at the API layer: tests/api/*.spec.ts (plain Playwright Test, no Gherkin).
+- UI covers only a few critical flows: features/*.feature.
+- Anything that can be tested through the API is not tested through the UI.
 
-## Bắt buộc
-- Step: dùng Given/When/Then từ src/steps/bdd.ts, tối đa ~5 dòng, chỉ gọi fixture.
-- State giữa các step: chỉ qua fixture `ctx`. expect import từ src/fixtures.
-- Page mới: kế thừa BasePage, làm theo src/pages/order-detail.page.ts. Khai báo field rồi gán trong constructor.
-- Step mới: tìm step có sẵn trước; làm theo src/steps/order.steps.ts. Đặt file step theo domain.
-- Response API: luôn parse bằng Zod schema trong src/api/schemas.ts.
-- Test data: dùng factory trong src/data, tạo qua API trong bước Given.
-- Gherkin: ngôn ngữ nghiệp vụ, 3-5 step/scenario, Given là state, Then là kết quả quan sát được.
-- Role đăng nhập: tag @admin / @guest (mặc định user).
+## Required
+- Steps: use Given/When/Then from src/steps/bdd.ts, at most ~5 lines, only call fixtures.
+- State between steps: only through the `ctx` fixture. Import expect from src/fixtures.
+- New page: extend BasePage, follow src/pages/order-detail.page.ts. Declare fields, then assign them in the constructor.
+- New step: look for an existing step first; follow src/steps/order.steps.ts. Put step files by domain.
+- API responses: always parse with a Zod schema in src/api/schemas.ts.
+- Test data: use the factories in src/data, create data through the API in the Given step.
+- Gherkin: business language, 3-5 steps per scenario, Given is state, Then is an observable result.
+- Login role: tag @admin / @guest (default is user).
 
-## Cấm
-- any, as (trừ as const), !, @ts-ignore
-- waitForTimeout, XPath, CSS dài, nth()
-- `expect(await x.isVisible())`: dùng `await expect(x).toBeVisible()`
-- Locator, page, request trực tiếp trong step
-- Khởi tạo field bằng this.page tại chỗ khai báo (lỗi từ Playwright 1.65)
-- @only, @fail; @fixme phải kèm ticket
+## Forbidden
+- any, as (except as const), !, @ts-ignore
+- waitForTimeout, XPath, long CSS selectors, nth()
+- `expect(await x.isVisible())`: use `await expect(x).toBeVisible()`
+- Locators, page or request used directly in a step
+- Initializing a field from this.page at the declaration site (breaks since Playwright 1.65)
+- @only, @fail; @fixme must reference a ticket
 
-## Trước khi báo xong
+## Before reporting done
 npm run check && npm run test:api

@@ -2,11 +2,11 @@ import { expect } from '@playwright/test';
 import { BasePage } from './base.page';
 import { step } from '../support/step';
 
-// Locator dưới đây là VÍ DỤ: thay theo UI thật của app.
+// The locators below are EXAMPLES: replace them to match the app's real UI.
 export class OrderDetailPage extends BasePage {
   protected readonly url = '/orders';
 
-  // Deep link: vào thẳng trang chi tiết, không đi qua menu/danh sách.
+  // Deep link: go straight to the detail page, without the menu/list.
   @step
   async open(orderId: string): Promise<void> {
     await this.page.goto(`${this.url}/${orderId}`);

@@ -7,7 +7,7 @@ export class Form extends Component {
     return this.ui.field(this.root, label);
   }
 
-  /** Điền nhiều ô text cùng lúc: khoá là label (hoặc placeholder), giá trị là nội dung. */
+  /** Fills several text fields at once: keys are labels (or placeholders), values are the text. */
   @step
   async fill(valuesByLabel: Record<string, string>): Promise<void> {
     for (const [label, value] of Object.entries(valuesByLabel)) {

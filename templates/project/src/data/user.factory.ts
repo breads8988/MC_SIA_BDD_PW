@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { User } from '../api/schemas';
 
-// Body gửi lên API khi tạo user (khác User mà API trả về).
+// Body sent to the API when creating a user (differs from the User the API returns).
 export type NewUser = Omit<User, 'id' | 'createdAt' | 'phone'> & { password: string };
 export type Credentials = { email: string; password: string };
 
-// Factory: có default, test chỉ override phần quan tâm. Email unique nhờ UUID.
+// Factory: has defaults, tests override only what they care about. Emails are unique thanks to UUID.
 export function buildUser(overrides: Partial<NewUser> = {}): NewUser {
   return {
     email: `user_${randomUUID()}@example.com`,

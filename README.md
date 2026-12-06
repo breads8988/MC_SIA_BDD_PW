@@ -1,69 +1,70 @@
 # pw-bdd-core
 
-Lõi dùng chung cho các project E2E Playwright + playwright-bdd + TypeScript.
-Mỗi project chỉ khai báo config và ghi đè phần UI khác chuẩn (UI profile); phần còn lại dùng từ lõi.
+Shared core for Playwright + playwright-bdd + TypeScript E2E projects.
+Each project only declares its config and overrides the parts of the UI that deviate from the standard
+(the UI profile); everything else comes from the core.
 
-## Package
+## Packages
 
-| Package | Nội dung |
+| Package | Contents |
 | --- | --- |
-| `@breads/pw-core` | `UiProfile` (`defaultProfile`, `defineProfile`, `nativeSelect`, `labelText`), component `Form`, `Table`, `Alert`, `BasePage`, decorator `@step` |
-| `@breads/eslint-config` | Luật dùng chung: cấm `waitForTimeout`, XPath không lý do, `nth()`, `any`, `!` |
+| `@breads/pw-core` | `UiProfile` (`defaultProfile`, `defineProfile`, `nativeSelect`, `labelText`), `Form`, `Table` and `Alert` components, `BasePage`, `@step` decorator |
+| `@breads/eslint-config` | Shared rules: no `waitForTimeout`, no XPath without a reason, no `nth()`, no `any`, no `!` |
 
-## Cài đặt
+## Setup
 
-Yêu cầu Node 22.12 trở lên.
+Requires Node 22.12 or later.
 
 ```bash
 npx pnpm@12.26.0 install
 npx pnpm@12.26.0 --filter demo exec playwright install chromium
 ```
 
-Máy đã có pnpm 12 thì bỏ `npx pnpm@12.26.0`, gõ thẳng `pnpm`.
+If pnpm 12 is installed globally, drop the `npx pnpm@12.26.0` prefix and type `pnpm`.
 
-## Lệnh
+## Commands
 
-| Lệnh | Việc |
+| Command | What it does |
 | --- | --- |
-| `pnpm build` | build các package trong `packages/` |
-| `pnpm check` | build + typecheck + lint (chạy trước khi commit) |
-| `pnpm test` | chạy test demo |
+| `pnpm build` | builds the packages in `packages/` |
+| `pnpm check` | build + typecheck + lint (run before committing) |
+| `pnpm test` | runs the demo tests |
 
-## UI profile trong 1 phút
+## UI profiles in one minute
 
-Component chỉ định nghĩa hành vi (điền form, chọn option, bấm nút trong dòng...).
-Cách tìm phần tử và cách thao tác lấy từ profile:
+Components only define behavior (fill a form, choose an option, click a button in a row...).
+How elements are found and operated comes from the profile:
 
 ```ts
 import { defineProfile, nativeSelect } from '@breads/pw-core';
 
-// App theo chuẩn ARIA: dùng defaultProfile, không phải viết gì.
-// App lệch chuẩn: chỉ ghi đè phần khác.
+// An app that follows ARIA: use defaultProfile, nothing to write.
+// An app that deviates: override only what differs.
 export const myAppProfile = defineProfile({
-  ...nativeSelect,                                  // dropdown là <select> gốc
-  message: (root) => root.locator('.alert'),        // flash không có role
+  ...nativeSelect,                                  // dropdowns are native <select>
+  message: (root) => root.locator('.alert'),        // flash messages have no role
 });
 ```
 
-Xem ví dụ đầy đủ: `examples/demo`. Cùng một page object và một bộ test chạy trên
-2 trang có markup khác nhau (`public/standard.html` với `defaultProfile`,
-`public/legacy.html` với `src/profiles/legacy.profile.ts`).
+See the full example in `examples/demo`: one page object and one set of tests run against
+two pages with different markup (`public/standard.html` with `defaultProfile`,
+`public/legacy.html` with `src/profiles/legacy.profile.ts`).
 
-## Cấu trúc
+## Layout
 
 ```
 packages/
   core/            # @breads/pw-core
   eslint-config/   # @breads/eslint-config
-examples/demo/     # server + trang HTML mẫu + test kiểm lõi
-templates/project/ # khung project mới (đang chờ viết lại ở giai đoạn 3)
+examples/demo/     # server + sample HTML pages + tests for the core
+templates/project/ # skeleton for new projects (to be rewritten in phase 3)
 ```
 
-## Tiến độ
+## Progress
 
-- [x] Giai đoạn 0: pnpm workspace, 2 package, build tsup
-- [x] Giai đoạn 1: UiProfile, Form/Table/Alert, BasePage, @step, demo
-- [ ] Giai đoạn 2: defineProject, createConfig, auth, createTest, withCleanup, ApiClient
-- [ ] Giai đoạn 3: eslint-config đầy đủ (luật import theo lớp), template
-- [ ] Giai đoạn 4: changesets, phát hành lên GitHub Packages
-- [ ] Giai đoạn 5: kiểm chứng bằng SIA
+- [x] Phase 0: pnpm workspace, 2 packages, tsup build
+- [x] Phase 1: UiProfile, Form/Table/Alert, BasePage, @step, demo
+- [ ] Phase 2: defineProject, createConfig, auth, createTest, withCleanup, ApiClient
+- [ ] Phase 3: full eslint-config (layered import rules), template
+- [ ] Phase 4: changesets, publishing to GitHub Packages
+- [ ] Phase 5: validation with SIA

@@ -1,4 +1,4 @@
-// Server tĩnh cho demo. Giai đoạn 2 sẽ thêm /login (form + API) và set cookie theo role.
+// Static server for the demo. Phase 2 adds /login (form + API) and sets a cookie per role.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';

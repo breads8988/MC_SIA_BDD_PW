@@ -3,9 +3,9 @@ function escapeRegExp(text: string): string {
 }
 
 /**
- * Khớp đúng label, cho phép thêm dấu `*` của ô bắt buộc ở cuối.
+ * Matches a label exactly, allowing a trailing `*` that marks a required field.
  *
- * `labelText('Email')` khớp "Email" và "Email *", không khớp "Email xác nhận".
+ * `labelText('Email')` matches "Email" and "Email *", but not "Email confirmation".
  */
 export function labelText(label: string): RegExp {
   return new RegExp(`^\\s*${escapeRegExp(label)}\\s*\\*?\\s*$`);

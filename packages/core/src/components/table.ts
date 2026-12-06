@@ -3,12 +3,12 @@ import { step } from '../support/step';
 import { Component } from './component';
 
 export class Table extends Component {
-  /** Dòng chứa đoạn text (ví dụ mã claim). */
+  /** The row that contains the given text (for example a claim code). */
   row(text: string): Locator {
     return this.ui.tableRow(this.root, text);
   }
 
-  /** Bấm nút trong một dòng, ví dụ nút "Xoá" của dòng "CL-001". */
+  /** Clicks a button inside a row, for example "Delete" in the row of "CL-001". */
   @step
   async clickInRow(rowText: string, buttonName: string): Promise<void> {
     await this.ui.button(this.row(rowText), buttonName).click();

@@ -1,20 +1,20 @@
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Luật locator và chờ đợi: áp cho lõi và mọi project.
-// Giai đoạn 3 sẽ thêm luật import theo lớp (boundaries) và bắt buộc ghi lý do khi tắt luật.
+// Locator and waiting rules: apply to the core and every project.
+// Phase 3 adds layered import rules (boundaries) and requires a reason when a rule is disabled.
 const playwrightRestrictions = [
   {
     selector: "CallExpression[callee.property.name='waitForTimeout']",
-    message: 'Dùng expect/auto-wait, không sleep.',
+    message: 'Use expect/auto-waiting instead of sleeping.',
   },
   {
     selector: "CallExpression[callee.property.name='locator'] > Literal[value=/^(xpath=|\\/\\/|\\(\\/\\/)/]",
-    message: 'XPath là đường cuối: eslint-disable-next-line kèm "-- lý do".',
+    message: 'XPath is a last resort: use eslint-disable-next-line with "-- reason".',
   },
   {
     selector: "CallExpression[callee.property.name='nth']",
-    message: 'Không dùng nth(): lọc bằng filter/hasText.',
+    message: 'Do not use nth(): narrow down with filter/hasText.',
   },
 ];
 
@@ -42,7 +42,7 @@ export function breads(options = {}) {
       languageOptions: { parserOptions: { projectService: true } },
       rules: {
         'no-restricted-syntax': ['error', ...playwrightRestrictions],
-        'no-empty-pattern': 'off', // fixture không dùng fixture khác: ({}, use)
+        'no-empty-pattern': 'off', // fixtures that use no other fixture: ({}, use)
         '@typescript-eslint/no-explicit-any': 'error',
         '@typescript-eslint/no-non-null-assertion': 'error',
         '@typescript-eslint/no-floating-promises': 'error',

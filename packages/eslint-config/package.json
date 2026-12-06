@@ -1,7 +1,7 @@
 {
   "name": "@breads/eslint-config",
   "version": "0.0.0",
-  "description": "Luật ESLint dùng chung cho lõi và các project",
+  "description": "Shared ESLint rules for the core and all projects",
   "type": "module",
   "exports": { ".": "./index.js" },
   "files": ["index.js"],

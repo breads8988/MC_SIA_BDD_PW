@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 export abstract class BasePage {
-  // class con BẮT BUỘC phải khai báo url
+  // subclasses MUST declare url
   protected abstract readonly url: string;
 
   constructor(protected readonly page: Page) {}
@@ -11,6 +11,6 @@ export abstract class BasePage {
     await this.waitForLoaded();
   }
 
-  // class con BẮT BUỘC tự định nghĩa thế nào là "đã load xong"
+  // subclasses MUST define what "loaded" means
   protected abstract waitForLoaded(): Promise<void>;
 }

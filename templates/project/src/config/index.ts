@@ -1,7 +1,7 @@
-// Nơi DUY NHẤT được đọc process.env (ESLint chặn ở chỗ khác).
+// The ONLY place allowed to read process.env (ESLint blocks it elsewhere).
 import { existsSync } from 'node:fs';
 
-if (existsSync('.env')) process.loadEnvFile('.env'); // Node 22+: nạp .env nếu có
+if (existsSync('.env')) process.loadEnvFile('.env'); // Node 22+: load .env if present
 
 type Env = 'dev' | 'staging' | 'prod';
 
@@ -15,7 +15,7 @@ type EnvName = keyof typeof envs;
 
 function requireEnv(name: string, fallback?: string): string {
   const value = process.env[name] ?? fallback;
-  if (value === undefined) throw new Error(`Thiếu biến môi trường ${name}`);
+  if (value === undefined) throw new Error(`Missing environment variable ${name}`);
   return value;
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "demo",
   "private": true,
-  "description": "App HTML mẫu + test để kiểm lõi @breads/pw-core",
+  "description": "Sample HTML app + tests that exercise @breads/pw-core",
   "scripts": {
     "start": "node server.mjs",
     "test": "playwright test",

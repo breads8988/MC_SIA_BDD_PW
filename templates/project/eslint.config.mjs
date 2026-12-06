@@ -1,7 +1,7 @@
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Chặn import sai lớp: AI (hoặc người) viết sai là `npm run lint` fail.
+// Blocks imports across the wrong layer: if an AI (or a person) gets it wrong, `npm run lint` fails.
 const ban = (...patterns) => ({
   'no-restricted-imports': ['error', { patterns: patterns.map((group) => ({ group: [group] })) }],
 });
@@ -12,25 +12,25 @@ export default defineConfig(
   {
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
-      '@typescript-eslint/no-floating-promises': 'error', // bắt quên await
+      '@typescript-eslint/no-floating-promises': 'error', // catches a missing await
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
-      'no-empty-pattern': 'off', // fixture không dùng fixture khác: ({}, use)
+      'no-empty-pattern': 'off', // fixtures that use no other fixture: ({}, use)
     },
   },
-  // steps chỉ gọi fixture: không import page object, api client hay @playwright/test
+  // steps only call fixtures: no page objects, api client or @playwright/test imports
   { files: ['src/steps/**'], rules: ban('**/pages', '**/pages/**', '**/api/client*', '@playwright/test') },
-  // page object chỉ làm UI: không gọi API, không biết steps/fixtures
+  // page objects only do UI: no API calls, no knowledge of steps/fixtures
   { files: ['src/pages/**', 'src/components/**'], rules: ban('**/steps', '**/steps/**', '**/fixtures', '**/fixtures/**', '**/api', '**/api/**') },
-  // api/data không biết UI
+  // api/data know nothing about the UI
   { files: ['src/api/**', 'src/data/**'], rules: ban('**/steps/**', '**/fixtures/**', '**/pages/**') },
-  // chỉ src/config được đọc process.env
+  // only src/config may read process.env
   {
     files: ['src/**', 'tests/**'],
     ignores: ['src/config/**'],
     rules: { 'no-restricted-syntax': ['error', {
       selector: "MemberExpression[object.name='process'][property.name='env']",
-      message: 'Chỉ đọc process.env trong src/config',
+      message: 'Only read process.env in src/config',
     }] },
   },
 );

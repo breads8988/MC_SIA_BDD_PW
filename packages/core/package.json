@@ -1,7 +1,7 @@
 {
   "name": "@breads/pw-core",
   "version": "0.0.0",
-  "description": "Lõi dùng chung cho các project Playwright + playwright-bdd",
+  "description": "Shared core for Playwright + playwright-bdd projects",
   "type": "module",
   "exports": {
     ".": {

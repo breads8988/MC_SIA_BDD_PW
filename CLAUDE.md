@@ -1,29 +1,31 @@
-# Luật repo lõi `pw-bdd-core` (đọc trước khi viết code)
+# Rules for the `pw-bdd-core` repo (read before writing code)
 
-Repo này chứa package dùng chung, KHÔNG chứa test nghiệp vụ của project nào.
-Luật cho code của từng project nằm ở `templates/project/CLAUDE.md`.
+This repo holds shared packages. It does NOT hold any project's business tests.
+Rules for each project's code live in `templates/project/CLAUDE.md`.
 
 Stack: pnpm workspace, Playwright Test, playwright-bdd, TypeScript (strict), tsup.
 
-## Cấu trúc
-- `packages/core`: `@breads/pw-core`, build bằng tsup ra ESM + CJS + `.d.ts`.
+## Layout
+- `packages/core`: `@breads/pw-core`, built with tsup to ESM + CJS + `.d.ts`.
 - `packages/eslint-config`: `@breads/eslint-config`.
-- `examples/demo`: server `node:http` + trang HTML mẫu + test, dùng để kiểm lõi.
-- `templates/project`: khung project mới (giai đoạn 3 sẽ viết lại theo lõi).
+- `examples/demo`: `node:http` server + sample HTML pages + tests that exercise the core.
+- `templates/project`: skeleton for new projects (rewritten on top of the core in phase 3).
 
-## Luật
-- Luật vàng: chỉ đưa vào lõi thứ đã lặp lại ở ít nhất 2 project (trừ phần nền: config, auth, fixture tag).
-- Component chỉ có hành vi; mọi cách tìm/thao tác phần tử đi qua `UiProfile`.
-- Tên biến, tham số rõ nghĩa (`project`, `credentials`, `options`), không viết tắt kiểu `p`, `c`, `o`.
-- `@playwright/test` là peerDependency của lõi: không thêm vào `dependencies`.
-- Mỗi thay đổi trong lõi phải có test trong `examples/demo`, chạy được với cả `defaultProfile` và profile ghi đè.
-- Cấm: `any`, `as` (trừ `as const`), `!`, `@ts-ignore`, `waitForTimeout`, XPath, `nth()`.
-- Locator trong `filter({ has })` được tìm tính từ phần tử ngoài: bắt đầu từ `page`, không từ `root`.
+## Rules
+- Golden rule: only move something into the core once it repeats in at least 2 projects
+  (except the foundation: config, auth, tag fixtures).
+- Components only have behavior; every way of finding/operating an element goes through `UiProfile`.
+- Descriptive names for variables and parameters (`project`, `credentials`, `options`), no `p`, `c`, `o`.
+- All code, comments, docs, test names and commit messages are in English.
+- `@playwright/test` is a peerDependency of the core: never add it to `dependencies`.
+- Every core change needs a test in `examples/demo` that passes with both `defaultProfile` and an overriding profile.
+- Forbidden: `any`, `as` (except `as const`), `!`, `@ts-ignore`, `waitForTimeout`, XPath, `nth()`.
+- Locators passed to `filter({ has })` are resolved relative to the outer element: start them from `page`, not `root`.
 
 ## pnpm
-Máy chưa có pnpm thì dùng `npx pnpm@12.26.0 <lệnh>` (bản pnpm ghim trong `packageManager`).
+If pnpm is not installed, use `npx pnpm@12.26.0 <command>` (the version pinned in `packageManager`).
 
-## Trước khi báo xong
+## Before reporting done
 ```
 pnpm check
 pnpm test

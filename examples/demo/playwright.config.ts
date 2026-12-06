@@ -4,7 +4,7 @@ const port = 4173;
 const baseURL = `http://127.0.0.1:${String(port)}`;
 const isCI = Boolean(process.env.CI);
 
-// Giai đoạn 1: chỉ test component + profile. Giai đoạn 2 sẽ chuyển sang createConfig(project).
+// Phase 1: component + profile tests only. Phase 2 switches this to createConfig(project).
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,

@@ -4,7 +4,7 @@ import { OrderSchema, UserSchema, type Order, type User } from './schemas';
 import type { NewUser } from '../data/user.factory';
 import type { NewOrder } from '../data/order.factory';
 
-// GET + validate bằng Zod: sai cấu trúc -> throw, test fail.
+// GET + Zod validation: a wrong shape throws and the test fails.
 export async function getParsed<S extends z.ZodType>(
   api: APIRequestContext,
   url: string,
@@ -15,8 +15,8 @@ export async function getParsed<S extends z.ZodType>(
   return schema.parse(await res.json());
 }
 
-// Dùng cho cả test API (tests/api) lẫn bước Given của test UI.
-// Endpoint dưới đây là VÍ DỤ: thay bằng endpoint thật của app.
+// Used by both API tests (tests/api) and the Given steps of UI tests.
+// The endpoints below are EXAMPLES: replace them with the app's real endpoints.
 export class ApiClient {
   constructor(private readonly request: APIRequestContext) {}
 

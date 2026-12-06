@@ -1,8 +1,9 @@
 import { test } from '@playwright/test';
 
 /**
- * Bọc method thành một step trong report: tên step là `TênClass.tênMethod`.
- * `box: true`: khi lỗi, report chỉ vào dòng gọi method thay vì dòng bên trong lõi.
+ * Wraps a method in a report step named `ClassName.methodName`.
+ * `box: true`: on failure, the report points at the line that called the method,
+ * not at a line inside the core.
  */
 export function step<This, Args extends unknown[], Return>(
   target: (this: This, ...args: Args) => Promise<Return>,

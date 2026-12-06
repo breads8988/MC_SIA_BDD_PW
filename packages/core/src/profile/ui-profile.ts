@@ -2,17 +2,17 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { labelText } from './label-text';
 
 /**
- * Cách tìm phần tử và cách thao tác với các phần tử cơ bản.
+ * How to find and interact with the basic elements of an app.
  *
- * Component trong lõi chỉ định nghĩa hành vi; mọi chỗ "tìm phần tử ở đâu, thao tác thế nào"
- * đều đi qua profile. App theo chuẩn accessibility dùng `defaultProfile`;
- * app lệch chuẩn chỉ ghi đè phần khác bằng `defineProfile`.
+ * Core components only define behavior; every "where is the element, how do I operate it"
+ * decision goes through the profile. Apps that follow accessibility standards use
+ * `defaultProfile`; apps that deviate override only what differs, via `defineProfile`.
  *
- * Các hàm hành vi khai báo `this: UiProfile`: luôn gọi dạng `ui.chooseOption(...)`,
- * TypeScript sẽ báo lỗi nếu tách hàm ra biến riêng rồi gọi (mất `this`).
+ * Behavior methods declare `this: UiProfile`: always call them as `ui.chooseOption(...)`.
+ * TypeScript reports an error if a method is detached into a variable and called without `this`.
  */
 export interface UiProfile {
-  // --- Tìm phần tử ---
+  // --- Locators ---
   field(root: Locator, label: string): Locator;
   button(root: Locator, name: string): Locator;
   link(root: Locator, name: string): Locator;
@@ -20,21 +20,21 @@ export interface UiProfile {
   radio(root: Locator, label: string): Locator;
   selectOpen(root: Locator, label: string): Locator;
   option(page: Page, name: string): Locator;
-  /** Flash, alert, toast */
+  /** Flash message, alert or toast */
   message(root: Locator): Locator;
-  /** Root của modal, dùng để giới hạn phạm vi các nút bên trong */
+  /** Root of a modal, used to scope the buttons inside it */
   dialog(page: Page, title?: string): Locator;
   tableRow(root: Locator, text: string): Locator;
 
-  // --- Hành vi (hay khác nhau giữa các thư viện UI) ---
+  // --- Behavior (often differs between UI libraries) ---
   chooseOption(this: UiProfile, root: Locator, label: string, optionName: string): Promise<void>;
   setChecked(this: UiProfile, root: Locator, label: string, checked: boolean): Promise<void>;
   expectFieldError(this: UiProfile, root: Locator, label: string, errorText: string | RegExp): Promise<void>;
-  /** Đợi hết spinner/overlay đang tải */
+  /** Waits until loading spinners/overlays are gone */
   waitForIdle(this: UiProfile, page: Page): Promise<void>;
 }
 
-/** Mặc định theo chuẩn accessibility (ARIA): đa số app không phải sửa. */
+/** Default profile, based on accessibility (ARIA) standards: most apps need no changes. */
 export const defaultProfile: UiProfile = {
   field: (root, label) => {
     const byLabel = root.getByLabel(labelText(label));
@@ -65,7 +65,8 @@ export const defaultProfile: UiProfile = {
     await this.checkbox(root, label).setChecked(checked);
   },
 
-  // Chuẩn ARIA: ô lỗi có aria-invalid và aria-errormessage (hoặc aria-describedby) trỏ tới câu báo lỗi
+  // ARIA standard: an invalid field has aria-invalid and aria-errormessage (or aria-describedby)
+  // pointing to the error text
   async expectFieldError(root, label, errorText) {
     const field = this.field(root, label);
     await expect(field).toHaveAttribute('aria-invalid', 'true');
@@ -77,7 +78,7 @@ export const defaultProfile: UiProfile = {
   },
 };
 
-/** Dùng cho app có thẻ `<select>` gốc thay vì dropdown tự chế. */
+/** For apps that use a native `<select>` instead of a custom dropdown. */
 export const nativeSelect: Pick<UiProfile, 'chooseOption'> = {
   async chooseOption(root, label, optionName) {
     const selectElement = this.field(root, label);
@@ -85,7 +86,7 @@ export const nativeSelect: Pick<UiProfile, 'chooseOption'> = {
   },
 };
 
-/** Tạo profile mới: lấy `defaultProfile`, ghi đè phần khác chuẩn. */
+/** Creates a profile: starts from `defaultProfile` and overrides what differs. */
 export function defineProfile(overrides: Partial<UiProfile>): UiProfile {
   return { ...defaultProfile, ...overrides };
 }

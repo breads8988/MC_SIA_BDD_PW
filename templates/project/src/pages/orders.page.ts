@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { BasePage } from './base.page';
 
-// Locator dưới đây là VÍ DỤ: thay theo UI thật của app.
+// The locators below are EXAMPLES: replace them to match the app's real UI.
 export class OrdersPage extends BasePage {
   protected readonly url = '/orders';
 
@@ -13,7 +13,7 @@ export class OrdersPage extends BasePage {
     await this.page.getByLabel('Qty').fill(String(qty));
     await this.page.getByRole('button', { name: 'Order' }).click();
     const id = await this.page.getByTestId('order-id').textContent();
-    if (!id) throw new Error('Không đọc được order id');
+    if (!id) throw new Error('Could not read the order id');
     return id.trim();
   }
 }

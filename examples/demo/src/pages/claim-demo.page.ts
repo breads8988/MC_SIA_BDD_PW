@@ -2,8 +2,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { Alert, BasePage, Form, Table, step, type UiProfile } from '@breads/pw-core';
 
 /**
- * Page object dùng chung cho cả 2 trang demo (chuẩn ARIA và legacy).
- * Page không biết trang nào: mọi khác biệt về markup nằm trong profile.
+ * One page object shared by both demo pages (ARIA standard and legacy).
+ * The page does not know which markup it is on: every difference lives in the profile.
  */
 export class ClaimDemoPage extends BasePage {
   protected readonly url: string;
@@ -23,7 +23,7 @@ export class ClaimDemoPage extends BasePage {
 
     this.tableSection = page.getByTestId('claim-table');
     this.claims = new Table(this.tableSection, ui);
-    this.emptyClaimsText = this.tableSection.getByText('Không có claim');
+    this.emptyClaimsText = this.tableSection.getByText('No claims');
   }
 
   protected async waitForLoaded(): Promise<void> {
@@ -32,7 +32,7 @@ export class ClaimDemoPage extends BasePage {
 
   @step
   async reloadClaims(): Promise<void> {
-    await this.ui.button(this.tableSection, 'Tải lại').click();
+    await this.ui.button(this.tableSection, 'Reload').click();
   }
 
   @step
@@ -42,8 +42,8 @@ export class ClaimDemoPage extends BasePage {
 
   @step
   async deleteAllClaims(): Promise<void> {
-    await this.ui.button(this.tableSection, 'Xoá tất cả').click();
-    const confirmDialog = this.ui.dialog(this.page, 'Xác nhận xoá');
-    await this.ui.button(confirmDialog, 'Đồng ý').click();
+    await this.ui.button(this.tableSection, 'Delete all').click();
+    const confirmDialog = this.ui.dialog(this.page, 'Confirm deletion');
+    await this.ui.button(confirmDialog, 'Confirm').click();
   }
 }

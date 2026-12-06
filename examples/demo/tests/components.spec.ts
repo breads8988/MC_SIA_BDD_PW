@@ -3,8 +3,8 @@ import { defaultProfile, defineProfile, nativeSelect, type UiProfile } from '@br
 import { ClaimDemoPage } from '../src/pages/claim-demo.page';
 import { legacyProfile } from '../src/profiles/legacy.profile';
 
-// Cùng một bộ test, cùng một page object, chạy trên 2 kiểu markup khác nhau.
-// Chỉ profile thay đổi: đó là điều lõi cần chứng minh.
+// The same tests and the same page object run against two different kinds of markup.
+// Only the profile changes: that is what the core needs to prove.
 interface Variant {
   name: string;
   path: string;
@@ -12,8 +12,8 @@ interface Variant {
 }
 
 const variants: Variant[] = [
-  { name: 'trang chuẩn ARIA + defaultProfile', path: '/standard.html', ui: defaultProfile },
-  { name: 'trang legacy + legacyProfile', path: '/legacy.html', ui: legacyProfile },
+  { name: 'ARIA-standard page + defaultProfile', path: '/standard.html', ui: defaultProfile },
+  { name: 'legacy page + legacyProfile', path: '/legacy.html', ui: legacyProfile },
 ];
 
 for (const variant of variants) {
@@ -25,46 +25,47 @@ for (const variant of variants) {
       await claimPage.goto();
     });
 
-    test('label có dấu * vẫn tìm được, không nhầm sang "Email xác nhận"', async () => {
+    test('a label with a trailing * is still found, without matching "Email confirmation"', async () => {
       await expect(claimPage.form.field('Email')).toHaveAttribute('id', 'email');
     });
 
-    test('Form: điền đủ thông tin (label, placeholder, dropdown, checkbox) rồi lưu', async () => {
+    test('Form: fill every kind of field (label, placeholder, dropdown, checkbox) and save', async () => {
       await claimPage.form.fill({
-        Email: 'a@example.com',
-        'Họ tên': 'Nguyễn Văn A',
-        'Tìm khách hàng': 'Công ty X',
+        Email: 'john@example.com',
+        'Full name': 'John Doe',
+        'Search customer': 'Acme Corp',
       });
-      await claimPage.form.choose('Loại claim', 'Tai nạn');
-      await claimPage.form.setChecked('Đồng ý điều khoản', true);
-      await claimPage.form.submit('Lưu');
+      await claimPage.form.choose('Claim type', 'Accident');
+      await claimPage.form.setChecked('I agree to the terms', true);
+      await claimPage.form.submit('Save');
 
-      await claimPage.formAlert.expectText('Đã lưu: Nguyễn Văn A | Tai nạn | đồng ý điều khoản | khách: Công ty X');
+      await claimPage.formAlert.expectText('Saved: John Doe | Accident | agreed to terms | customer: Acme Corp');
     });
 
-    test('Form: bỏ trống Email thì báo lỗi ở ô Email', async () => {
-      await claimPage.form.submit('Lưu');
+    test('Form: an empty Email shows an error on the Email field', async () => {
+      await claimPage.form.submit('Save');
 
-      await claimPage.form.expectFieldError('Email', 'Email là bắt buộc');
+      await claimPage.form.expectFieldError('Email', 'Email is required');
     });
 
-    test('Table: xoá một dòng', async () => {
-      await claimPage.claims.clickInRow('CL-001', 'Xoá');
+    test('Table: delete one row', async () => {
+      await claimPage.claims.clickInRow('CL-001', 'Delete');
 
       await expect(claimPage.claims.row('CL-001')).toHaveCount(0);
       await expect(claimPage.claims.row('CL-002')).toBeVisible();
     });
 
-    test('waitForIdle: đợi hết spinner rồi mới đi tiếp', async () => {
-      await claimPage.claims.clickInRow('CL-001', 'Xoá');
+    test('waitForIdle: waits for the spinner to disappear before moving on', async () => {
+      await claimPage.claims.clickInRow('CL-001', 'Delete');
       await claimPage.reloadClaims();
       await claimPage.waitForIdle();
 
-      // Timeout ngắn có chủ đích: nếu waitForIdle không đợi spinner (800ms) thì dòng chưa kịp hiện lại
+      // Deliberately short timeout: if waitForIdle did not wait for the spinner (800ms),
+      // the row would not be back yet
       await expect(claimPage.claims.row('CL-001')).toBeVisible({ timeout: 100 });
     });
 
-    test('Dialog: xoá tất cả qua hộp thoại xác nhận', async () => {
+    test('Dialog: delete all claims through the confirmation dialog', async () => {
       await claimPage.deleteAllClaims();
 
       await expect(claimPage.emptyClaimsText).toBeVisible();
@@ -72,14 +73,14 @@ for (const variant of variants) {
   });
 }
 
-test.describe('defineProfile(nativeSelect) trên trang chuẩn', () => {
-  test('chọn option trong <select> gốc', async ({ page }) => {
+test.describe('defineProfile(nativeSelect) on the ARIA-standard page', () => {
+  test('choose an option in a native <select>', async ({ page }) => {
     const nativeSelectProfile = defineProfile(nativeSelect);
     const claimPage = new ClaimDemoPage(page, nativeSelectProfile, '/standard.html');
     await claimPage.goto();
 
-    await claimPage.form.choose('Kênh liên hệ', 'Điện thoại');
+    await claimPage.form.choose('Contact channel', 'Phone');
 
-    await expect(claimPage.form.field('Kênh liên hệ')).toHaveValue('Điện thoại');
+    await expect(claimPage.form.field('Contact channel')).toHaveValue('Phone');
   });
 });

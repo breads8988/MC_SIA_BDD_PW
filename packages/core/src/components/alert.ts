@@ -2,7 +2,7 @@ import { expect, type Locator } from '@playwright/test';
 import { step } from '../support/step';
 import { Component } from './component';
 
-/** Thông báo (flash, alert, toast) bên trong root. */
+/** A message (flash, alert, toast) inside the root. */
 export class Alert extends Component {
   get message(): Locator {
     return this.ui.message(this.root);
