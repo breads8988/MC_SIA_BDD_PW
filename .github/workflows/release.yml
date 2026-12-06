@@ -38,3 +38,5 @@ jobs:
           publish-script: pnpm release
           pr-title: Version packages
           commit-message: Version packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
