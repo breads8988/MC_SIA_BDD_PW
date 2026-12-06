@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # version commits and git tags
+  pull-requests: write # the "Version packages" PR
+  packages: write # publish to GitHub Packages
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # GitHub Packages token for `changeset publish`, in the user config
+      # (pnpm ignores tokens in a repository .npmrc). The built-in token is enough: no secret to create.
+      - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> ~/.npmrc
+        env:
+          PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # With pending changesets: opens or updates the "Version packages" PR.
+      # When that PR is merged (no changesets left): builds, publishes to GitHub Packages, tags, creates GitHub releases.
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm changeset version
+          publish-script: pnpm release
+          pr-title: Version packages
+          commit-message: Version packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

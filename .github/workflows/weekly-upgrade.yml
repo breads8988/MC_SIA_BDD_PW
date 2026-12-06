@@ -1,0 +1,42 @@
+name: weekly-upgrade
+
+# Runs the demo on the latest Playwright and playwright-bdd. Opens an issue when it breaks,
+# so the peerDependency ranges stay honest.
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Monday 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm up -r @playwright/test@latest playwright-bdd@latest
+      - run: pnpm --filter demo exec playwright install --with-deps chromium
+      - run: pnpm check
+      - run: pnpm test
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The demo fails on the latest Playwright / playwright-bdd"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh issue create --title "$title" --body "Weekly upgrade run failed: $RUN_URL"
+          fi

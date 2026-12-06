@@ -1,4 +1,4 @@
-import { ApiError, loginWithApi } from '@breads/pw-core';
+import { ApiError, loginWithApi } from '@breads8988/pw-core';
 import { test, expect } from '../../src/fixtures';
 import { ClaimsApi } from '../../src/api/claims.api';
 import project from '../../project.config';

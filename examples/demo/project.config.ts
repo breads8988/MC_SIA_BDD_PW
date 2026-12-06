@@ -1,4 +1,4 @@
-import { defineProject } from '@breads/pw-core';
+import { defineProject } from '@breads8988/pw-core';
 
 // The demo project, as a real project would declare it.
 // `viewer` has no credentials in .env.demo on purpose: the auth setup skips it,

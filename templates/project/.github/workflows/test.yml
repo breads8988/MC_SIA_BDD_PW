@@ -33,7 +33,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      # pnpm reads the GitHub Packages token from the user config, not from the repository's .npmrc.
+      # Token for the private @breads8988 packages, in the user config (pnpm ignores tokens in a repository .npmrc).
+      # The built-in token works once this repository is added under "Manage Actions access" of each package.
       - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> ~/.npmrc
         env:
           PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}

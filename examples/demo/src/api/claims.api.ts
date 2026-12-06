@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiClient } from '@breads/pw-core';
+import { ApiClient } from '@breads8988/pw-core';
 import { ClaimSchema, FlakyResultSchema, SessionUserSchema, type NewClaim } from './schemas';
 
 /** One method per endpoint of the demo server. */

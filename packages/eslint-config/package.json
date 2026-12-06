@@ -1,7 +1,21 @@
 {
-  "name": "@breads/eslint-config",
+  "name": "@breads8988/eslint-config",
   "version": "0.0.0",
   "description": "Shared ESLint rules for the core and all projects",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/breads8988/PW-BDD-CORE.git",
+    "directory": "packages/eslint-config"
+  },
+  "homepage": "https://github.com/breads8988/PW-BDD-CORE#readme",
+  "bugs": "https://github.com/breads8988/PW-BDD-CORE/issues",
+  "keywords": [
+    "eslint",
+    "eslint-config",
+    "playwright",
+    "boundaries"
+  ],
   "type": "module",
   "exports": {
     ".": "./index.js"

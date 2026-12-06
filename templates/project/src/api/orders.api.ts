@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiClient } from '@breads/pw-core';
+import { ApiClient } from '@breads8988/pw-core';
 import { OrderSchema } from './schemas';
 import type { NewOrder } from '../data/order.factory';
 

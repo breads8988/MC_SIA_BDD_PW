@@ -1,5 +1,5 @@
 import { devices } from '@playwright/test';
-import { createConfig } from '@breads/pw-core';
+import { createConfig } from '@breads8988/pw-core';
 import project from './project.config';
 
 const isCI = Boolean(process.env.CI);

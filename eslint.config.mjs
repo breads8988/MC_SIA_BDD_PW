@@ -1,4 +1,4 @@
-import { breads } from '@breads/eslint-config';
+import { breads } from '@breads8988/eslint-config';
 
 export default breads({
   ignores: [

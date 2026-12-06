@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { authFileFor, defineProject, need, resolveRole, withCleanup } from '@breads/pw-core';
+import { authFileFor, defineProject, need, resolveRole, withCleanup } from '@breads8988/pw-core';
 import project from '../../project.config';
 
 // Unit tests of the core helpers that decide things without a browser.

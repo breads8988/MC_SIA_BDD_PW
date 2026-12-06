@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { defineProfile, labelText, nativeSelect } from '@breads/pw-core';
+import { defineProfile, labelText, nativeSelect } from '@breads8988/pw-core';
 
 /**
  * Profile for a Bootstrap/Rails style app (public/legacy.html).

@@ -1,4 +1,4 @@
-import { defineProject } from '@breads/pw-core';
+import { defineProject } from '@breads8988/pw-core';
 import { uiProfile } from './src/ui-profile';
 
 // Everything the core needs to know about this project.

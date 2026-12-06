@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { Alert, BasePage, Form, Table, step, type UiProfile } from '@breads/pw-core';
+import { Alert, BasePage, Form, Table, step, type UiProfile } from '@breads8988/pw-core';
 
 /**
  * One page object shared by both demo pages (ARIA standard and legacy).
