@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+  Same content as standard.html, but with legacy (Bootstrap/Rails style) markup that deviates from ARIA:
+  - the dropdown is a native <select>
+  - custom checkbox: the <input> is hidden, users click the label
+  - validation errors are .invalid-feedback, with no aria attributes
+  - messages are .alert, with no role
+  - the table is a <div> grid, with no row role
+  - the spinner is .spinner, the confirmation is a .modal
+  Tests run this page with legacyProfile (src/profiles/legacy.profile.ts).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo: legacy page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; }
+    .card { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
+    .form-group { margin-bottom: .5rem; }
+    .invalid-feedback { color: #b00020; }
+    .custom-check { cursor: pointer; }
+    .custom-check .box { display: inline-block; width: 14px; height: 14px; border: 1px solid #333; vertical-align: middle; }
+    .custom-check input:checked + .box { background: #333; }
+    .alert { padding: .5rem; background: #e6f4ea; }
+    .grid-row { display: flex; gap: 1rem; padding: .25rem 0; }
+    .spinner { width: 24px; height: 24px; border: 3px solid #999; border-top-color: transparent; border-radius: 50%; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .4); }
+    .modal.show { display: block; }
+    .modal-content { background: #fff; margin: 20vh auto; padding: 1rem; width: 300px; }
+  </style>
+</head>
+<body>
+  <h1>Claims (legacy)</h1>
+
+  <div class="card" data-testid="claim-form">
+    <h2>New claim</h2>
+    <form id="claim-form" novalidate>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input id="email" class="form-control" type="email">
+        <div class="invalid-feedback"></div>
+      </div>
+      <div class="form-group">
+        <label for="email-confirmation">Email confirmation</label>
+        <input id="email-confirmation" class="form-control" type="email">
+      </div>
+      <div class="form-group">
+        <label for="full-name">Full name</label>
+        <input id="full-name" class="form-control">
+      </div>
+      <div class="form-group">
+        <input id="customer-search" class="form-control" type="search" placeholder="Search customer">
+      </div>
+      <div class="form-group">
+        <label for="claim-type">Claim type</label>
+        <select id="claim-type" class="form-control">
+          <option value="">Select a type</option>
+          <option>Accident</option>
+          <option>Illness</option>
+          <option>Property</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="custom-check">
+          <input type="checkbox" id="agree" hidden><span class="box"></span> I agree to the terms
+        </label>
+      </div>
+      <button type="submit" class="btn">Save</button>
+      <div id="form-message"></div>
+    </form>
+  </div>
+
+  <div class="card" data-testid="claim-table">
+    <h2>Claims list</h2>
+    <button type="button" class="btn" id="reload">Reload</button>
+    <button type="button" class="btn" id="delete-all">Delete all</button>
+    <div id="loading"></div>
+    <div class="grid" id="rows"></div>
+    <p id="empty" hidden>No claims</p>
+  </div>
+
+  <div class="modal" id="confirm">
+    <div class="modal-content">
+      <h2>Confirm deletion</h2>
+      <p>Delete all claims?</p>
+      <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+
+  <script>
+    const initialClaims = [['CL-001', 'John Doe'], ['CL-002', 'Jane Smith']];
+    let claims = [...initialClaims];
+
+    // --- Grid (not a <table>) ---
+    const rowsGrid = document.getElementById('rows');
+    const emptyText = document.getElementById('empty');
+
+    function renderClaims() {
+      rowsGrid.replaceChildren(...claims.map(([code, requester]) => {
+        const row = document.createElement('div');
+        row.className = 'grid-row';
+        row.innerHTML = `<span>${code}</span><span>${requester}</span>`;
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'btn';
+        deleteButton.textContent = 'Delete';
+        deleteButton.onclick = () => {
+          claims = claims.filter(([claimCode]) => claimCode !== code);
+          renderClaims();
+        };
+        row.append(deleteButton);
+        return row;
+      }));
+      emptyText.hidden = claims.length > 0;
+    }
+    renderClaims();
+
+    const loading = document.getElementById('loading');
+    document.getElementById('reload').onclick = () => {
+      rowsGrid.hidden = true;
+      loading.innerHTML = '<div class="spinner"></div>';
+      setTimeout(() => {
+        claims = [...initialClaims];
+        renderClaims();
+        rowsGrid.hidden = false;
+        loading.replaceChildren();
+      }, 800);
+    };
+
+    // --- Bootstrap-style modal ---
+    const confirmModal = document.getElementById('confirm');
+    document.getElementById('delete-all').onclick = () => confirmModal.classList.add('show');
+    document.getElementById('confirm-cancel').onclick = () => confirmModal.classList.remove('show');
+    document.getElementById('confirm-ok').onclick = () => {
+      claims = [];
+      renderClaims();
+      confirmModal.classList.remove('show');
+    };
+
+    // --- Form ---
+    const emailInput = document.getElementById('email');
+    const emailFeedback = emailInput.parentElement.querySelector('.invalid-feedback');
+    const formMessage = document.getElementById('form-message');
+    document.getElementById('claim-form').onsubmit = (event) => {
+      event.preventDefault();
+      formMessage.replaceChildren();
+
+      if (emailInput.value.trim() === '') {
+        emailInput.classList.add('is-invalid');
+        emailFeedback.textContent = 'Email is required';
+        return;
+      }
+      emailInput.classList.remove('is-invalid');
+      emailFeedback.textContent = '';
+
+      const fullName = document.getElementById('full-name').value;
+      const claimType = document.getElementById('claim-type').value;
+      const customer = document.getElementById('customer-search').value;
+      const agreement = document.getElementById('agree').checked ? 'agreed to terms' : 'not agreed';
+      const message = document.createElement('div');
+      message.className = 'alert alert-success';
+      message.textContent = `Saved: ${fullName} | ${claimType} | ${agreement} | customer: ${customer}`;
+      formMessage.append(message);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "demo",
+  "private": true,
+  "description": "Sample HTML app + tests that exercise @breads/pw-core",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "pnpm --filter shadcn-app build && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@breads/pw-core": "workspace:*",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.0.0",
+    "typescript": "6.0.3"
+  }
+}

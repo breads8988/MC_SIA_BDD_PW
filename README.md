@@ -1,49 +1,89 @@
-# MC_SIA_BDD_PW
+# pw-bdd-core
 
-Framework E2E: Playwright Test + playwright-bdd + TypeScript + Zod. Theo mô hình pyramid: API dày, UI mỏng.
+Shared core for Playwright + playwright-bdd + TypeScript E2E projects.
+Each project only declares its config and overrides the parts of the UI that deviate from the standard
+(the UI profile); everything else comes from the core.
 
-## Cài đặt
+## Packages
+
+| Package | Contents |
+| --- | --- |
+| `@breads/pw-core` | `UiProfile` (`defaultProfile`, `defineProfile`, `nativeSelect`, `labelText`), `Form`, `Table` and `Alert` components, `BasePage`, `@step` decorator |
+| `@breads/eslint-config` | Shared rules: no `waitForTimeout`, no XPath without a reason, no `nth()`, no `any`, no `!` |
+
+## Setup
+
+Requires Node 22.12 or later.
 
 ```bash
-npm install
-npx playwright install chromium
-cp .env.example .env   # điền tài khoản test (tùy chọn)
+npx pnpm@12.26.0 install
+npx pnpm@12.26.0 --filter demo exec playwright install chromium
 ```
 
-Yêu cầu Node 22 trở lên.
+If pnpm 12 is installed globally, drop the `npx pnpm@12.26.0` prefix and type `pnpm`.
 
-## Chạy
+## Commands
 
-| Lệnh | Việc |
+| Command | What it does |
 | --- | --- |
-| `npm run check` | typecheck + lint + bddgen (chạy trước khi commit) |
-| `npm run test:api` | test API (không browser) |
-| `npm run test:ui` | test UI từ file .feature |
-| `npm run test:smoke` | chỉ các test gắn `@smoke` |
-| `npm test` | chạy hết |
+| `pnpm build` | builds the packages in `packages/` |
+| `pnpm check` | build + typecheck + lint (run before committing) |
+| `pnpm test` | builds the shadcn app, then runs the demo tests |
 
-Chọn môi trường: `ENV=staging npm test` hoặc `BASE_URL=https://... npm test`.
+## UI profiles in one minute
 
-## Cấu trúc
+Components only define behavior (fill a form, choose an option, click a button in a row...).
+How elements are found and operated comes from the profile:
 
-```
-features/            # Gherkin cho các luồng UI quan trọng
-tests/api/           # test API (Playwright Test thường)
-src/
-  steps/             # step definitions theo domain, chỉ gọi fixture
-  fixtures/          # page object, api client, ctx, storageState theo tag
-  pages/ components/ # page object (chỉ UI)
-  api/               # ApiClient + Zod schemas
-  data/              # factory tạo test data
-  config/            # môi trường, nơi duy nhất đọc process.env
-  setup/             # đăng nhập một lần, lưu .auth/<role>.json
-  support/           # decorator @step
+```ts
+import { defineProfile, nativeSelect } from '@breads/pw-core';
+
+// An app that follows ARIA: use defaultProfile, nothing to write.
+// An app that deviates: override only what differs.
+export const myAppProfile = defineProfile({
+  ...nativeSelect,                                  // dropdowns are native <select>
+  message: (root) => root.locator('.alert'),        // flash messages have no role
+});
 ```
 
-3 project trong `playwright.config.ts`: `setup` -> `api`, `ui`.
+See the full example in `examples/demo`: one page object and one set of tests run against
+three pages with different markup:
 
-## Lưu ý
+| Page | Markup | Profile |
+| --- | --- | --- |
+| `/standard.html` | plain HTML that follows ARIA | `defaultProfile` |
+| `/legacy.html` | Bootstrap/Rails style, no roles | `src/profiles/legacy.profile.ts` |
+| `/shadcn/` | real shadcn/ui components (Radix base), built from `examples/shadcn-app` | `src/profiles/shadcn.profile.ts` |
 
-- Endpoint, locator và tài khoản trong code mẫu là VÍ DỤ: thay theo app thật.
-- `.auth/` chứa cookie thật, không commit.
-- Luật cho AI và người viết code: xem `CLAUDE.md`.
+### shadcn/ui
+
+Most shadcn components work with `defaultProfile` (Radix follows ARIA closely): Input + FieldLabel,
+Button, Checkbox, Select, AlertDialog, Table. `shadcnProfile` only overrides three things:
+
+- **Messages**: `FieldError` is `role="alert"` and `Spinner` is `role="status"`, so the default `message`
+  would catch them. Messages are Sonner toasts (`[data-sonner-toast]`), rendered in a portal.
+- **Field errors**: `Field` does not link the input to `FieldError` (no `aria-errormessage`, no
+  `aria-describedby`), so the error is found inside the same `[data-slot="field"]`.
+- **Loading**: `Spinner` is `[data-slot="spinner"]`, not `role="progressbar"`.
+
+The profile targets the Radix base. shadcn also offers Base UI and React Aria bases, whose markup differs.
+
+## Layout
+
+```
+packages/
+  core/              # @breads/pw-core
+  eslint-config/     # @breads/eslint-config
+examples/demo/       # server + sample pages + tests for the core
+examples/shadcn-app/ # Vite + React app built with shadcn/ui, served by the demo at /shadcn/
+templates/project/   # skeleton for new projects (to be rewritten in phase 3)
+```
+
+## Progress
+
+- [x] Phase 0: pnpm workspace, 2 packages, tsup build
+- [x] Phase 1: UiProfile, Form/Table/Alert, BasePage, @step, demo
+- [ ] Phase 2: defineProject, createConfig, auth, createTest, withCleanup, ApiClient
+- [ ] Phase 3: full eslint-config (layered import rules), template
+- [ ] Phase 4: changesets, publishing to GitHub Packages
+- [ ] Phase 5: validation with SIA
