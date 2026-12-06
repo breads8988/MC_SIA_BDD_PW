@@ -9,6 +9,8 @@ Stack: pnpm workspace, Playwright Test, playwright-bdd, TypeScript (strict), tsu
 - `packages/core`: `@breads/pw-core`, built with tsup to ESM + CJS + `.d.ts`.
 - `packages/eslint-config`: `@breads/eslint-config`.
 - `examples/demo`: `node:http` server + sample HTML pages + tests that exercise the core.
+- `examples/shadcn-app`: Vite + React page built with real shadcn/ui components (Radix base), served by the demo at `/shadcn/`.
+  Components in `src/components/ui` come from the shadcn CLI: add or update them with `npx shadcn@latest add`, do not hand-edit.
 - `templates/project`: skeleton for new projects (rewritten on top of the core in phase 3).
 
 ## Rules

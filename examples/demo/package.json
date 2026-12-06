@@ -4,7 +4,7 @@
   "description": "Sample HTML app + tests that exercise @breads/pw-core",
   "scripts": {
     "start": "node server.mjs",
-    "test": "playwright test",
+    "test": "pnpm --filter shadcn-app build && playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

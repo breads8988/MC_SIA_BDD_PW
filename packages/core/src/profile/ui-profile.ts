@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { labelText } from './label-text';
+import { escapeRegExp, labelText } from './label-text';
 
 /**
  * How to find and interact with the basic elements of an app.
@@ -48,11 +48,10 @@ export const defaultProfile: UiProfile = {
   selectOpen: (root, label) => root.getByRole('combobox', { name: labelText(label) }),
   option: (page, name) => page.getByRole('option', { name, exact: true }),
   message: (root) => root.getByRole('alert').or(root.getByRole('status')),
+  // Both roles: confirmations are often role="alertdialog" (for example shadcn/Radix AlertDialog)
   dialog: (page, title) => {
-    if (title === undefined) {
-      return page.getByRole('dialog');
-    }
-    return page.getByRole('dialog', { name: title });
+    const dialogOptions = title === undefined ? {} : { name: title };
+    return page.getByRole('dialog', dialogOptions).or(page.getByRole('alertdialog', dialogOptions));
   },
   tableRow: (root, text) => root.getByRole('row').filter({ hasText: text }),
 
@@ -65,12 +64,21 @@ export const defaultProfile: UiProfile = {
     await this.checkbox(root, label).setChecked(checked);
   },
 
-  // ARIA standard: an invalid field has aria-invalid and aria-errormessage (or aria-describedby)
-  // pointing to the error text
+  // ARIA: an invalid field has aria-invalid, and points to its error text with either
+  // aria-errormessage or aria-describedby (shadcn/Radix forms use aria-describedby).
+  // With aria-describedby the description may also contain help text, so a RegExp is matched
+  // against the whole description and a string must be contained in it.
   async expectFieldError(root, label, errorText) {
     const field = this.field(root, label);
     await expect(field).toHaveAttribute('aria-invalid', 'true');
-    await expect(field).toHaveAccessibleErrorMessage(errorText);
+
+    const errorMessageId = await field.getAttribute('aria-errormessage');
+    if (errorMessageId) {
+      await expect(field).toHaveAccessibleErrorMessage(errorText);
+      return;
+    }
+    const descriptionPattern = typeof errorText === 'string' ? new RegExp(escapeRegExp(errorText)) : errorText;
+    await expect(field).toHaveAccessibleDescription(descriptionPattern);
   },
 
   async waitForIdle(page) {

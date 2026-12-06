@@ -28,7 +28,7 @@ If pnpm 12 is installed globally, drop the `npx pnpm@12.26.0` prefix and type `p
 | --- | --- |
 | `pnpm build` | builds the packages in `packages/` |
 | `pnpm check` | build + typecheck + lint (run before committing) |
-| `pnpm test` | runs the demo tests |
+| `pnpm test` | builds the shadcn app, then runs the demo tests |
 
 ## UI profiles in one minute
 
@@ -47,17 +47,36 @@ export const myAppProfile = defineProfile({
 ```
 
 See the full example in `examples/demo`: one page object and one set of tests run against
-two pages with different markup (`public/standard.html` with `defaultProfile`,
-`public/legacy.html` with `src/profiles/legacy.profile.ts`).
+three pages with different markup:
+
+| Page | Markup | Profile |
+| --- | --- | --- |
+| `/standard.html` | plain HTML that follows ARIA | `defaultProfile` |
+| `/legacy.html` | Bootstrap/Rails style, no roles | `src/profiles/legacy.profile.ts` |
+| `/shadcn/` | real shadcn/ui components (Radix base), built from `examples/shadcn-app` | `src/profiles/shadcn.profile.ts` |
+
+### shadcn/ui
+
+Most shadcn components work with `defaultProfile` (Radix follows ARIA closely): Input + FieldLabel,
+Button, Checkbox, Select, AlertDialog, Table. `shadcnProfile` only overrides three things:
+
+- **Messages**: `FieldError` is `role="alert"` and `Spinner` is `role="status"`, so the default `message`
+  would catch them. Messages are Sonner toasts (`[data-sonner-toast]`), rendered in a portal.
+- **Field errors**: `Field` does not link the input to `FieldError` (no `aria-errormessage`, no
+  `aria-describedby`), so the error is found inside the same `[data-slot="field"]`.
+- **Loading**: `Spinner` is `[data-slot="spinner"]`, not `role="progressbar"`.
+
+The profile targets the Radix base. shadcn also offers Base UI and React Aria bases, whose markup differs.
 
 ## Layout
 
 ```
 packages/
-  core/            # @breads/pw-core
-  eslint-config/   # @breads/eslint-config
-examples/demo/     # server + sample HTML pages + tests for the core
-templates/project/ # skeleton for new projects (to be rewritten in phase 3)
+  core/              # @breads/pw-core
+  eslint-config/     # @breads/eslint-config
+examples/demo/       # server + sample pages + tests for the core
+examples/shadcn-app/ # Vite + React app built with shadcn/ui, served by the demo at /shadcn/
+templates/project/   # skeleton for new projects (to be rewritten in phase 3)
 ```
 
 ## Progress

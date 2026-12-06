@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { defaultProfile, defineProfile, nativeSelect, type UiProfile } from '@breads/pw-core';
 import { ClaimDemoPage } from '../src/pages/claim-demo.page';
 import { legacyProfile } from '../src/profiles/legacy.profile';
+import { shadcnProfile } from '../src/profiles/shadcn.profile';
 
-// The same tests and the same page object run against two different kinds of markup.
+// The same tests and the same page object run against three different kinds of markup.
 // Only the profile changes: that is what the core needs to prove.
 interface Variant {
   name: string;
@@ -14,6 +15,7 @@ interface Variant {
 const variants: Variant[] = [
   { name: 'ARIA-standard page + defaultProfile', path: '/standard.html', ui: defaultProfile },
   { name: 'legacy page + legacyProfile', path: '/legacy.html', ui: legacyProfile },
+  { name: 'shadcn/ui page (Radix) + shadcnProfile', path: '/shadcn/', ui: shadcnProfile },
 ];
 
 for (const variant of variants) {
@@ -26,7 +28,11 @@ for (const variant of variants) {
     });
 
     test('a label with a trailing * is still found, without matching "Email confirmation"', async () => {
-      await expect(claimPage.form.field('Email')).toHaveAttribute('id', 'email');
+      // Checked through values, not ids: React/Radix generate their own ids
+      await claimPage.form.fill({ Email: 'john@example.com' });
+
+      await expect(claimPage.form.field('Email')).toHaveValue('john@example.com');
+      await expect(claimPage.form.field('Email confirmation')).toHaveValue('');
     });
 
     test('Form: fill every kind of field (label, placeholder, dropdown, checkbox) and save', async () => {
