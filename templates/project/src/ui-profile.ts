@@ -1,4 +1,4 @@
-import { defineProfile } from '@breads/pw-core';
+import { defineProfile } from '@breads8988/pw-core';
 
 // How this app's UI library finds and operates elements.
 // Start from the default (accessible markup: labels, roles, aria-invalid) and override

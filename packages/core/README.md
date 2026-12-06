@@ -1,15 +1,18 @@
-# @breads/pw-core
+# @breads8988/pw-core
 
 Shared core for Playwright Test + playwright-bdd projects: project config, login per role,
 fixtures, UI components driven by a swappable UI profile, and a typed API client.
 
+Private package on GitHub Packages: add `@breads8988:registry=https://npm.pkg.github.com` to the
+project's `.npmrc` and a token with `read:packages` to your user config.
+
 ```bash
-npm install -D @breads/pw-core @playwright/test playwright-bdd zod
+pnpm add -D @breads8988/pw-core @playwright/test playwright-bdd zod
 ```
 
 ```ts
 // project.config.ts
-import { defineProject } from '@breads/pw-core';
+import { defineProject } from '@breads8988/pw-core';
 
 export default defineProject({
   name: 'My project',
@@ -19,7 +22,7 @@ export default defineProject({
 });
 
 // playwright.config.ts
-import { createConfig } from '@breads/pw-core';
+import { createConfig } from '@breads8988/pw-core';
 import project from './project.config';
 
 export default createConfig(project);

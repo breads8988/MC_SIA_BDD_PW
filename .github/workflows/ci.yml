@@ -13,6 +13,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    # Fails when a token, key or password is committed (rules: .gitleaks.toml). Scans the whole history.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,7 +61,7 @@ jobs:
           retention-days: 7
 
   packages:
-    # The packed packages, installed outside the workspace: what npm users get.
+    # The packed packages, installed outside the workspace: what projects install.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { Alert, BasePage, step, type UiProfile } from '@breads/pw-core';
+import { Alert, BasePage, step, type UiProfile } from '@breads8988/pw-core';
 
 // A page object only does UI. Locators go through `this.ui` (the profile) where the core has one.
 // The url, texts and labels below are EXAMPLES: replace them to match the app's real UI.

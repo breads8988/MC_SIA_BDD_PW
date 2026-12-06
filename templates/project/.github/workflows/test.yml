@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   test:
@@ -32,6 +33,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # Token for the private @breads8988 packages, in the user config (pnpm ignores tokens in a repository .npmrc).
+      # The built-in token works once this repository is added under "Manage Actions access" of each package.
+      - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> ~/.npmrc
+        env:
+          PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium

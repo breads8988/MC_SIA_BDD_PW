@@ -1,7 +1,7 @@
 {
   "name": "demo",
   "private": true,
-  "description": "Sample HTML app + tests that exercise @breads/pw-core",
+  "description": "Sample HTML app + tests that exercise @breads8988/pw-core",
   "scripts": {
     "start": "node server.mjs",
     "test": "pnpm --filter shadcn-app build && bddgen && playwright test",
@@ -9,7 +9,7 @@
     "bddgen": "bddgen"
   },
   "devDependencies": {
-    "@breads/pw-core": "workspace:*",
+    "@breads8988/pw-core": "workspace:*",
     "@playwright/test": "1.65.2",
     "@types/node": "^22.0.0",
     "playwright-bdd": "9.2.1",

@@ -1,8 +1,8 @@
 {
-  "name": "@breads/eslint-config",
+  "name": "@breads8988/eslint-config",
   "version": "0.0.0",
   "description": "Shared ESLint rules for the core and all projects",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/breads8988/PW-BDD-CORE.git",
@@ -37,7 +37,6 @@
     "typescript-eslint": "8.74.0"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "registry": "https://npm.pkg.github.com"
   }
 }

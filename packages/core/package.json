@@ -1,8 +1,8 @@
 {
-  "name": "@breads/pw-core",
+  "name": "@breads8988/pw-core",
   "version": "0.0.0",
   "description": "Shared core for Playwright + playwright-bdd projects",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/breads8988/PW-BDD-CORE.git",
@@ -52,7 +52,6 @@
     "zod": "4.6.7"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "registry": "https://npm.pkg.github.com"
   }
 }

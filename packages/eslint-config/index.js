@@ -42,7 +42,7 @@ const defaultIgnores = [
 
 /**
  * A layer of a project: the files that belong to it and the layers it may import from.
- * Imports from packages (`@breads/pw-core`, `zod`, ...) are always allowed,
+ * Imports from packages (`@breads8988/pw-core`, `zod`, ...) are always allowed,
  * except the ones listed in `forbiddenPackages`.
  *
  * @typedef {object} Layer

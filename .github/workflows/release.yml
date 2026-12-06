@@ -11,7 +11,7 @@ concurrency:
 permissions:
   contents: write # version commits and git tags
   pull-requests: write # the "Version packages" PR
-  id-token: write # npm provenance (publishConfig.provenance)
+  packages: write # publish to GitHub Packages
 
 jobs:
   release:
@@ -25,12 +25,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # npm token for `changeset publish`, in the user config (pnpm ignores tokens in a repository .npmrc).
-      - run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
+      # GitHub Packages token for `changeset publish`, in the user config
+      # (pnpm ignores tokens in a repository .npmrc). The built-in token is enough: no secret to create.
+      - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> ~/.npmrc
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # With pending changesets: opens or updates the "Version packages" PR.
-      # When that PR is merged (no changesets left): builds, publishes to npm, tags, creates GitHub releases.
+      # When that PR is merged (no changesets left): builds, publishes to GitHub Packages, tags, creates GitHub releases.
       - uses: changesets/action@v2
         with:
           version-script: pnpm changeset version

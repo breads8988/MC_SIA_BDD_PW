@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { defaultProfile, defineProfile, nativeSelect, type UiProfile } from '@breads/pw-core';
+import { defaultProfile, defineProfile, nativeSelect, type UiProfile } from '@breads8988/pw-core';
 import { ClaimDemoPage } from '../../src/pages/claim-demo.page';
 import { legacyProfile } from '../../src/profiles/legacy.profile';
 import { shadcnProfile } from '../../src/profiles/shadcn.profile';

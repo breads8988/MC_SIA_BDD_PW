@@ -1,4 +1,4 @@
-import { need } from '@breads/pw-core';
+import { need } from '@breads8988/pw-core';
 import { Given, When, Then } from './bdd';
 import { expect } from '../fixtures';
 import { buildOrder } from '../data/order.factory';

@@ -1,10 +1,11 @@
 # my-project
 
-End-to-end tests built on [`@breads/pw-core`](https://github.com/breads8988/pw-bdd-core).
+End-to-end tests built on [`@breads8988/pw-core`](https://github.com/breads8988/pw-bdd-core).
 
 ## Setup
 
 ```bash
+pnpm config set --location=global //npm.pkg.github.com/:_authToken <token with read:packages>
 pnpm install
 pnpm exec playwright install chromium
 cp .env.example .env   # credentials per role

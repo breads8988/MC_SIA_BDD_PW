@@ -1,0 +1,10 @@
+# Secret scan (gitleaks) on every PR and push to main: see the `secrets` job in .github/workflows/ci.yml.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake demo accounts, public on purpose"
+paths = [
+  '''examples/demo/\.env\.demo''',
+  '''examples/demo/server\.mjs''',
+]

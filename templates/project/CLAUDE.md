@@ -1,6 +1,6 @@
 # Rules for this test project (read before writing code)
 
-Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod, on top of `@breads/pw-core`.
+Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod, on top of `@breads8988/pw-core`.
 The core gives config, login, fixtures, components and the API client: use them, do not rewrite them.
 
 ## Files

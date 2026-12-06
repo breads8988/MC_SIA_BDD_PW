@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { defineProfile, labelText } from '@breads/pw-core';
+import { defineProfile, labelText } from '@breads8988/pw-core';
 
 /**
  * Profile for shadcn/ui (Radix base), checked against examples/shadcn-app.

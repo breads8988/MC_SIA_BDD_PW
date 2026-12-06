@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { BasePage, type UiProfile } from '@breads/pw-core';
+import { BasePage, type UiProfile } from '@breads8988/pw-core';
 
 export class AccountPage extends BasePage {
   protected readonly url = '/account';

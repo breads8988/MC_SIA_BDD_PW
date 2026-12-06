@@ -185,7 +185,7 @@ importers:
 
   .:
     devDependencies:
-      '@breads/eslint-config':
+      '@breads8988/eslint-config':
         specifier: workspace:*
         version: link:packages/eslint-config
       '@changesets/cli':
@@ -200,7 +200,7 @@ importers:
 
   examples/demo:
     devDependencies:
-      '@breads/pw-core':
+      '@breads8988/pw-core':
         specifier: workspace:*
         version: link:../../packages/core
       '@playwright/test':
@@ -324,10 +324,10 @@ importers:
 
   templates/project:
     devDependencies:
-      '@breads/eslint-config':
+      '@breads8988/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@breads/pw-core':
+      '@breads8988/pw-core':
         specifier: workspace:*
         version: link:../../packages/core
       '@playwright/test':

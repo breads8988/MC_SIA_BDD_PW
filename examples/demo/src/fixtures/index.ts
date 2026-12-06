@@ -1,4 +1,4 @@
-import { createTest, withCleanup } from '@breads/pw-core';
+import { createTest, withCleanup } from '@breads8988/pw-core';
 import project from '../../project.config';
 import { AccountPage } from '../pages/account.page';
 import { ClaimsApi } from '../api/claims.api';

@@ -1,14 +1,17 @@
-# @breads/eslint-config
+# @breads8988/eslint-config
 
 Shared ESLint rules for Playwright + playwright-bdd projects (flat config, typescript-eslint strict).
 
+Private package on GitHub Packages: add `@breads8988:registry=https://npm.pkg.github.com` to the
+project's `.npmrc` and a token with `read:packages` to your user config.
+
 ```bash
-npm install -D @breads/eslint-config eslint typescript
+pnpm add -D @breads8988/eslint-config eslint typescript
 ```
 
 ```js
 // eslint.config.mjs
-import { breads, projectLayers } from '@breads/eslint-config';
+import { breads, projectLayers } from '@breads8988/eslint-config';
 
 export default breads({ layers: projectLayers });
 ```

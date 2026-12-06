@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the packages as users get them: packs them, installs the tarballs in a folder outside
 // the workspace, then
-//   1. runs the whole demo test suite against the packed @breads/pw-core,
+//   1. runs the whole demo test suite against the packed @breads8988/pw-core,
 //   2. creates a project from the template and runs its `pnpm check`.
 //
 //   node scripts/verify-packages.mjs [--keep]
@@ -75,7 +75,7 @@ try {
     recursive: true,
   });
   const demoPackage = await readJson(join(demoDir, 'package.json'));
-  demoPackage.devDependencies['@breads/pw-core'] = tarballFor('@breads/pw-core');
+  demoPackage.devDependencies['@breads8988/pw-core'] = tarballFor('@breads8988/pw-core');
   demoPackage.scripts.test = 'bddgen && playwright test';
   demoPackage.packageManager = rootPackage.packageManager;
   await writeJson(join(demoDir, 'package.json'), demoPackage);
@@ -86,7 +86,7 @@ try {
   const projectDir = join(workDir, 'new-project');
   execFileSync(process.execPath, [join(repoRoot, 'scripts', 'create-project.mjs'), projectDir], { stdio: 'inherit' });
   const projectPackage = await readJson(join(projectDir, 'package.json'));
-  for (const packageName of ['@breads/pw-core', '@breads/eslint-config']) {
+  for (const packageName of ['@breads8988/pw-core', '@breads8988/eslint-config']) {
     projectPackage.devDependencies[packageName] = tarballFor(packageName);
   }
   await writeJson(join(projectDir, 'package.json'), projectPackage);
