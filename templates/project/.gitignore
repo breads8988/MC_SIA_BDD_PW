@@ -1,0 +1,8 @@
+node_modules/
+.env
+.auth/
+.features-gen/
+playwright-report/
+test-results/
+blob-report/
+cucumber-report/

@@ -1,3 +1,4 @@
 import { createBdd } from 'playwright-bdd';
-import { test } from '../fixtures'; // import missing in doc snippet
+import { test } from '../fixtures';
+
 export const { Given, When, Then } = createBdd(test);

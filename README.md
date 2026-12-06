@@ -9,7 +9,7 @@ Each project only declares its config and overrides the parts of the UI that dev
 | Package | Contents |
 | --- | --- |
 | `@breads/pw-core` | UI: `UiProfile` (`defaultProfile`, `defineProfile`, `nativeSelect`, `labelText`), `Form`, `Table`, `Alert`, `BasePage`, `@step`<br>Project: `defineProject`, `createConfig`, `registerAuthSetup`, `loginWithUi`, `loginWithApi`<br>Fixtures: `createTest`, `resolveRole`, `authFileFor`, `withCleanup`, `need`<br>API: `ApiClient`, `ApiError` |
-| `@breads/eslint-config` | Shared rules: no `waitForTimeout`, no XPath without a reason, no `nth()`, no `any`, no `!` |
+| `@breads/eslint-config` | `breads({ ignores, layers })`: no `waitForTimeout`, no XPath (string or template literal) without a reason, no `nth()`, no `any`, no `!`, every `eslint-disable` needs `-- reason`<br>`projectLayers`: layered import rules for projects (steps → fixtures → pages / api / data), `process.env` only in config |
 
 ## Setup
 
@@ -27,8 +27,37 @@ If pnpm 12 is installed globally, drop the `npx pnpm@12.26.0` prefix and type `p
 | Command | What it does |
 | --- | --- |
 | `pnpm build` | builds the packages in `packages/` |
-| `pnpm check` | build + typecheck + lint (run before committing) |
-| `pnpm test` | builds the shadcn app, generates BDD tests, runs every demo test |
+| `pnpm check` | build + typecheck + lint, plus `check` of `templates/project` (run before committing) |
+| `pnpm test` | eslint-config negative tests, then every demo test (builds the shadcn app, generates BDD tests) |
+| `pnpm create-project <dir>` | creates a new project from `templates/project` |
+
+## A new project
+
+```bash
+pnpm create-project ../my-project            # depends on the published packages (^version)
+pnpm create-project ../my-project --local    # depends on this checkout's packages (file:), to try it before publishing
+```
+
+The new project passes `pnpm check` right after `pnpm install`. Its `CLAUDE.md` has the rules for
+writing tests, and `eslint.config.mjs` turns on the layer rules:
+
+| Layer | Folder | May import |
+| --- | --- | --- |
+| steps | `src/steps` | fixtures, data (never `@playwright/test`) |
+| fixtures | `src/fixtures` | pages, components, api, data, config, profile |
+| pages | `src/pages` | components, profile, config |
+| components | `src/components` | profile |
+| api | `src/api` | data, config |
+| data | `src/data` | nothing |
+| tests | `tests` | fixtures, api, data, config |
+| config | `project.config.ts`, `playwright.config.ts`, `src/config` | profile (`src/ui-profile.ts`) |
+
+Installing from GitHub Packages needs a token with `read:packages`, kept in the user config
+(pnpm ignores tokens in a repository's `.npmrc`):
+
+```bash
+pnpm config set --location=global //npm.pkg.github.com/:_authToken <token>
+```
 
 ## A project in five files
 
@@ -107,10 +136,11 @@ The profile targets the Radix base. shadcn also offers Base UI and React Aria ba
 ```
 packages/
   core/              # @breads/pw-core
-  eslint-config/     # @breads/eslint-config
+  eslint-config/     # @breads/eslint-config (test/: a fixture project with deliberately bad files)
 examples/demo/       # demo server (pages, login, claims API) + a project that uses the core
 examples/shadcn-app/ # Vite + React app built with shadcn/ui, served by the demo at /shadcn/
-templates/project/   # skeleton for new projects (to be rewritten in phase 3)
+templates/project/   # skeleton for new projects, a workspace member so `pnpm check` covers it
+scripts/             # create-project.mjs
 ```
 
 ## Progress
@@ -118,6 +148,6 @@ templates/project/   # skeleton for new projects (to be rewritten in phase 3)
 - [x] Phase 0: pnpm workspace, 2 packages, tsup build
 - [x] Phase 1: UiProfile, Form/Table/Alert, BasePage, @step, demo
 - [x] Phase 2: defineProject, createConfig, auth, createTest, withCleanup, ApiClient
-- [ ] Phase 3: full eslint-config (layered import rules), template
+- [x] Phase 3: full eslint-config (layered import rules), template, create-project script
 - [ ] Phase 4: changesets, publishing to GitHub Packages
 - [ ] Phase 5: validation with SIA

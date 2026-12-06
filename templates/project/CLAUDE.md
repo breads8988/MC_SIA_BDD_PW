@@ -1,35 +1,59 @@
-# Framework rules (read before writing code)
+# Rules for this test project (read before writing code)
 
-Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod.
+Stack: Playwright Test + playwright-bdd + TypeScript (strict) + Zod, on top of `@breads/pw-core`.
+The core gives config, login, fixtures, components and the API client: use them, do not rewrite them.
 
-## Architecture and dependency rules
-- features/*.feature -> src/steps -> src/fixtures -> src/pages | src/api | src/data -> src/config
-- Only import in that direction. ESLint blocks imports across the wrong layer.
-- Page objects only do UI and NEVER call the API. The API client does not import Page.
-- Only src/config may read process.env.
+## Files
+- `project.config.ts`: environments, roles, login. The only place for project settings.
+- `src/ui-profile.ts`: how this app's UI library finds and operates elements.
+- `playwright.config.ts`: `createConfig(project)`; add overrides as a third argument only when needed.
+- `src/setup/auth.setup.ts`: logs in once per role, saves `.auth/<role>.json`.
+
+## Layers (ESLint enforces them: `pnpm lint` fails on a wrong import)
+| Layer | Folder | May import |
+| --- | --- | --- |
+| steps | `src/steps` | fixtures, data |
+| fixtures | `src/fixtures` | pages, components, api, data, config, profile |
+| pages | `src/pages` | components, profile, config |
+| components | `src/components` | profile |
+| api | `src/api` | data, config |
+| data | `src/data` | nothing |
+| tests | `tests` | fixtures, api, data, config |
+| config | `project.config.ts`, `playwright.config.ts`, `src/config` | profile |
+
+- Steps never import `@playwright/test`, pages or the API: they only call fixtures.
+- Pages only do UI and never call the API. The API knows nothing about the UI.
+- Only the config layer reads `process.env`.
 
 ## Pyramid
-- Most business logic is tested at the API layer: tests/api/*.spec.ts (plain Playwright Test, no Gherkin).
-- UI covers only a few critical flows: features/*.feature.
+- Most business logic is tested through the API: `tests/api/*.spec.ts` (Playwright Test, no Gherkin).
+- The UI covers a few critical flows: `features/**/*.feature`.
 - Anything that can be tested through the API is not tested through the UI.
 
 ## Required
-- Steps: use Given/When/Then from src/steps/bdd.ts, at most ~5 lines, only call fixtures.
-- State between steps: only through the `ctx` fixture. Import expect from src/fixtures.
-- New page: extend BasePage, follow src/pages/order-detail.page.ts. Declare fields, then assign them in the constructor.
-- New step: look for an existing step first; follow src/steps/order.steps.ts. Put step files by domain.
-- API responses: always parse with a Zod schema in src/api/schemas.ts.
-- Test data: use the factories in src/data, create data through the API in the Given step.
+- Steps: Given/When/Then from `src/steps/bdd.ts`, at most ~5 lines, only fixtures. Follow `src/steps/order.steps.ts`.
+- State between steps: only through `ctx`; read it with `need(ctx.orderId, 'orderId')`.
+- `expect` comes from `src/fixtures`.
+- New page: extend `BasePage`, follow `src/pages/order-detail.page.ts`. Declare fields, assign them in the constructor.
+- Find elements through `this.ui` (field, button, dialog, message...) or the core components (`Form`, `Table`, `Alert`).
+  If the app's markup differs, change `src/ui-profile.ts`, not the page.
+- API: one class per area extending `ApiClient`; every response parsed with a schema in `src/api/schemas.ts`.
+- Test data: factories in `src/data`; create data through the API in a Given step, with a `withCleanup` fixture.
 - Gherkin: business language, 3-5 steps per scenario, Given is state, Then is an observable result.
-- Login role: tag @admin / @guest (default is user).
+- Login role: tag a feature, scenario or test with `@admin` / `@user` (the roles in `project.config.ts`).
+  No role tag: logged out. Only one role tag per test.
+- Descriptive names (`order`, `credentials`), not `o`, `c`.
 
 ## Forbidden
-- any, as (except as const), !, @ts-ignore
-- waitForTimeout, XPath, long CSS selectors, nth()
-- `expect(await x.isVisible())`: use `await expect(x).toBeVisible()`
-- Locators, page or request used directly in a step
-- Initializing a field from this.page at the declaration site (breaks since Playwright 1.65)
-- @only, @fail; @fixme must reference a ticket
+- `any`, `as` (except `as const`), `!`, `@ts-ignore`
+- `waitForTimeout`, XPath, long CSS selectors, `nth()`
+- `eslint-disable` without a reason: write `// eslint-disable-next-line rule -- reason`
+- `expect(await locator.isVisible())`: use `await expect(locator).toBeVisible()`
+- Locators, `page` or `request` used directly in a step
+- `@only`, `@fail`; `@fixme` must reference a ticket
 
 ## Before reporting done
-npm run check && npm run test:api
+```
+pnpm check
+pnpm test:api
+```
