@@ -2,6 +2,22 @@
   "name": "@breads/pw-core",
   "version": "0.0.0",
   "description": "Shared core for Playwright + playwright-bdd projects",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/breads8988/PW-BDD-CORE.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/breads8988/PW-BDD-CORE#readme",
+  "bugs": "https://github.com/breads8988/PW-BDD-CORE/issues",
+  "keywords": [
+    "playwright",
+    "playwright-bdd",
+    "bdd",
+    "e2e",
+    "testing",
+    "page-object"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -36,6 +52,7 @@
     "zod": "4.6.7"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "main",
+  "access": "public",
+  "commit": false,
+  "format": false,
+  "updateInternalDependencies": "patch",
+  "privatePackages": false
+}

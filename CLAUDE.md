@@ -22,6 +22,8 @@ Stack: pnpm workspace, Playwright Test, playwright-bdd, TypeScript (strict), tsu
 - Descriptive names for variables and parameters (`project`, `credentials`, `options`), no `p`, `c`, `o`.
 - All code, comments, docs, test names and commit messages are in English.
 - `@playwright/test` is a peerDependency of the core: never add it to `dependencies`.
+- A change to `packages/` needs a changeset (`.changeset/<name>.md`, written by hand or with `pnpm changeset`).
+  The packages are public on npm: no internal URLs, project names or credentials in them.
 - Every core change needs a test in `examples/demo` that passes with both `defaultProfile` and an overriding profile.
 - Forbidden: `any`, `as` (except `as const`), `!`, `@ts-ignore`, `waitForTimeout`, XPath, `nth()`.
 - Locators passed to `filter({ has })` are resolved relative to the outer element: start them from `page`, not `root`.
@@ -33,4 +35,5 @@ If pnpm is not installed, use `npx pnpm@12.26.0 <command>` (the version pinned i
 ```
 pnpm check
 pnpm test
+pnpm verify-packages   # when package.json, exports or the build of a package changed
 ```

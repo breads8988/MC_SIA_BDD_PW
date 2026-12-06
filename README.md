@@ -4,6 +4,12 @@ Shared core for Playwright + playwright-bdd + TypeScript E2E projects.
 Each project only declares its config and overrides the parts of the UI that deviate from the standard
 (the UI profile); everything else comes from the core.
 
+Published on npm, no token needed:
+
+```bash
+npm install -D @breads/pw-core @breads/eslint-config @playwright/test playwright-bdd zod eslint typescript
+```
+
 ## Packages
 
 | Package | Contents |
@@ -30,6 +36,8 @@ If pnpm 12 is installed globally, drop the `npx pnpm@12.26.0` prefix and type `p
 | `pnpm check` | build + typecheck + lint, plus `check` of `templates/project` (run before committing) |
 | `pnpm test` | eslint-config negative tests, then every demo test (builds the shadcn app, generates BDD tests) |
 | `pnpm create-project <dir>` | creates a new project from `templates/project` |
+| `pnpm verify-packages` | packs the packages and runs the demo and a new project on the tarballs, outside the workspace |
+| `pnpm changeset` | records a change to `packages/` for the next release |
 
 ## A new project
 
@@ -52,12 +60,24 @@ writing tests, and `eslint.config.mjs` turns on the layer rules:
 | tests | `tests` | fixtures, api, data, config |
 | config | `project.config.ts`, `playwright.config.ts`, `src/config` | profile (`src/ui-profile.ts`) |
 
-Installing from GitHub Packages needs a token with `read:packages`, kept in the user config
-(pnpm ignores tokens in a repository's `.npmrc`):
+## Releasing
 
-```bash
-pnpm config set --location=global //npm.pkg.github.com/:_authToken <token>
-```
+1. A PR that changes `packages/` adds a changeset (`pnpm changeset`). CI fails without one.
+   Patch: bug fix. Minor: new component or option. Major: a change to `UiProfile`, `defineProject`
+   or `createTest`, with an upgrade guide.
+2. On `main`, the release workflow opens a "Version packages" PR that bumps the versions and writes the changelogs.
+3. Merging that PR publishes to npm (with provenance), tags the release and creates a GitHub release.
+
+The release needs the repository secret `NPM_TOKEN` (an npm token that can publish to the `@breads` scope),
+and "Allow GitHub Actions to create and approve pull requests" in Settings → Actions → General.
+
+CI (`.github/workflows`):
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `ci.yml` | every PR and `main` | check, test, changeset status; `verify-packages` in a second job |
+| `release.yml` | `main` | "Version packages" PR, then publish |
+| `weekly-upgrade.yml` | Monday | the demo on the latest Playwright and playwright-bdd; opens an issue when it breaks |
 
 ## A project in five files
 
@@ -140,7 +160,8 @@ packages/
 examples/demo/       # demo server (pages, login, claims API) + a project that uses the core
 examples/shadcn-app/ # Vite + React app built with shadcn/ui, served by the demo at /shadcn/
 templates/project/   # skeleton for new projects, a workspace member so `pnpm check` covers it
-scripts/             # create-project.mjs
+scripts/             # create-project.mjs, verify-packages.mjs
+.changeset/          # pending changesets and the changesets config
 ```
 
 ## Progress
@@ -149,5 +170,5 @@ scripts/             # create-project.mjs
 - [x] Phase 1: UiProfile, Form/Table/Alert, BasePage, @step, demo
 - [x] Phase 2: defineProject, createConfig, auth, createTest, withCleanup, ApiClient
 - [x] Phase 3: full eslint-config (layered import rules), template, create-project script
-- [ ] Phase 4: changesets, publishing to GitHub Packages
+- [x] Phase 4: changesets, CI, publishing to npm (first publish when `NPM_TOKEN` is set)
 - [ ] Phase 5: validation with SIA

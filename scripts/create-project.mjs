@@ -4,7 +4,7 @@
 //   node scripts/create-project.mjs <target-dir> [--name <package-name>] [--local]
 //
 // The template depends on the core packages with `workspace:*`. In the new project they become
-// `^<current version>` (installed from GitHub Packages), or with --local a `file:` link to this
+// `^<current version>` (installed from npm), or with --local a `file:` link to this
 // checkout's packages, to try the template before the packages are published.
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -85,7 +85,7 @@ console.log(`Created ${projectPackage.name} in ${shownDir}
 
 Next steps:
   cd ${shownDir}
-  git init${options.local ? '' : '\n  pnpm config set --location=global //npm.pkg.github.com/:_authToken <token with read:packages>'}
+  git init
   pnpm install
   pnpm check
   cp .env.example .env    # then set the URLs in project.config.ts and the credentials in .env

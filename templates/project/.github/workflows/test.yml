@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   test:
@@ -33,10 +32,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      # pnpm reads the GitHub Packages token from the user config, not from the repository's .npmrc.
-      - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> ~/.npmrc
-        env:
-          PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium

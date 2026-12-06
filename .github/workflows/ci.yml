@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # changeset status compares with origin/main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter demo exec playwright install --with-deps chromium
+      # build + typecheck + lint (+ the template's check)
+      - run: pnpm check
+      # eslint-config negative tests + every demo test
+      - run: pnpm test
+      # A PR that changes packages/ must add a changeset.
+      - if: github.event_name == 'pull_request'
+        run: pnpm changeset status --since=origin/main
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: demo-reports
+          path: |
+            examples/demo/playwright-report/
+            examples/demo/test-results/
+          retention-days: 7
+
+  packages:
+    # The packed packages, installed outside the workspace: what npm users get.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter demo exec playwright install --with-deps chromium
+      - run: pnpm verify-packages
