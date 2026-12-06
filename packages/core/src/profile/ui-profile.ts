@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { escapeRegExp, labelText } from './label-text';
+import { labelText } from './label-text';
 
 /**
  * How to find and interact with the basic elements of an app.
@@ -64,21 +64,13 @@ export const defaultProfile: UiProfile = {
     await this.checkbox(root, label).setChecked(checked);
   },
 
-  // ARIA: an invalid field has aria-invalid, and points to its error text with either
-  // aria-errormessage or aria-describedby (shadcn/Radix forms use aria-describedby).
-  // With aria-describedby the description may also contain help text, so a RegExp is matched
-  // against the whole description and a string must be contained in it.
+  // ARIA standard: an invalid field has aria-invalid and aria-errormessage pointing to the error text.
+  // Apps that link errors another way (aria-describedby, or no link at all like shadcn's Field)
+  // override this method; see examples/demo/src/profiles.
   async expectFieldError(root, label, errorText) {
     const field = this.field(root, label);
     await expect(field).toHaveAttribute('aria-invalid', 'true');
-
-    const errorMessageId = await field.getAttribute('aria-errormessage');
-    if (errorMessageId) {
-      await expect(field).toHaveAccessibleErrorMessage(errorText);
-      return;
-    }
-    const descriptionPattern = typeof errorText === 'string' ? new RegExp(escapeRegExp(errorText)) : errorText;
-    await expect(field).toHaveAccessibleDescription(descriptionPattern);
+    await expect(field).toHaveAccessibleErrorMessage(errorText);
   },
 
   async waitForIdle(page) {
